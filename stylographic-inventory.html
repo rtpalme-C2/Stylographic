@@ -624,7 +624,7 @@ function render(){if(currentTab==='summary')renderSummary();else if(currentTab==
 function activePens(){return pens.filter(p=>p.status!=='Gifted');}
 
 
-function summaryMoney(n){return n.toLocaleString('en-US',{style:'currency',currency:'USD'});}
+function summaryMoney(n){return n.toLocaleString('en-US',{style:'currency',currency:'USD',minimumFractionDigits:0,maximumFractionDigits:0});}
 function summarySum(items,key){return items.reduce((sum,item)=>{const n=Number(item[key]);return sum+(Number.isFinite(n)?n:0);},0);}
 function summaryGroups(items,key){const counts=new Map();items.forEach(item=>{const label=item[key]||'Unspecified';counts.set(label,(counts.get(label)||0)+1);});return [...counts.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));}
 function summaryBars(rows,format){
