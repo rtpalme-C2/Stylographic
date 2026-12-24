@@ -247,8 +247,10 @@ tr.gifted td { opacity:.45; }
 .summary-bar-track{height:9px;background:var(--cream-dark);border-radius:8px;overflow:hidden}
 .summary-bar-fill{height:100%;background:var(--brass);border-radius:8px}
 .summary-bar-value{font-variant-numeric:tabular-nums;text-align:right}
-.summary-metrics{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
-.summary-metrics .metric-value{font-size:clamp(1.25rem,3vw,2.1rem);overflow-wrap:anywhere}
+.metrics.summary-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:650px){.metrics.summary-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:340px){.metrics.summary-metrics{grid-template-columns:1fr}}
+.summary-metrics .metric-value{font-size:clamp(1rem,2.1vw,1.7rem);overflow-wrap:normal;line-height:1.25;font-variant-numeric:tabular-nums}
 @media(max-width:700px){.summary-grid{grid-template-columns:1fr}.summary-overview th,.summary-overview td{padding:9px 10px}.summary-grid .panel{padding:16px}}
 
 
@@ -423,6 +425,13 @@ async function repoReachable() {
 function snapshot(){return JSON.parse(JSON.stringify({_version:DATA_VERSION,pens,inks,accessories,journal}));}
 function sameData(a,b){if(a===b)return true;if(!a||!b||typeof a!=='object'||typeof b!=='object')return false;if(Array.isArray(a)!==Array.isArray(b))return false;const ak=Object.keys(a).sort(),bk=Object.keys(b).sort();return ak.length===bk.length&&ak.every((k,i)=>k===bk[i]&&sameData(a[k],b[k]));}
 function sameInventory(a,b){return !!a&&!!b&&DATA_LISTS.every(k=>sameData(a[k],b[k]));}
+// A remote superset containing identical local records cannot discard any local record.
+function remoteContainsLocal(local,remote){
+  return fullInventory(local)&&fullInventory(remote)&&DATA_LISTS.every(k=>{
+    const remoteById=new Map(remote[k].map(record=>[record.id,record]));
+    return local[k].every(record=>sameData(record,remoteById.get(record.id)));
+  });
+}
 function fullInventory(a){return !!a&&DATA_LISTS.every(k=>Array.isArray(a[k])&&a[k].every(x=>x&&typeof x.id==='string'&&x.id)&&new Set(a[k].map(x=>x.id)).size===a[k].length);}
 function applyInventory(d){pens=d.pens;inks=d.inks;accessories=d.accessories;journal=d.journal;}
 function persistLocal(){
@@ -475,6 +484,7 @@ function acceptRemote(remote){
   baseSHA=remote.sha;baseData=JSON.parse(JSON.stringify(remote.data));
   localDirty=false;syncConflict=false;remoteReady=true;
   const saved=persistLocal();render();
+  try{setSHA(baseSHA);}catch(e){}
   if(saved)setSyncStatus('connected','Synced from GitHub · '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}));
 }
 async function syncFromGitHub(){
@@ -487,15 +497,13 @@ async function syncFromGitHub(){
   try{
     const remote=await readInventoryVersion();
     const local=snapshot();remoteReady=true;
+    // Recover legacy caches even if an earlier sync attempt marked them dirty.
+    if((!baseSHA||!baseData)&&remoteContainsLocal(local,remote.data)){acceptRemote(remote);return;}
     if(!localDirty){
       // Legacy cache has no reliable dirty flag. Preserve differences rather than discarding them.
       if(localTrusted&&!baseSHA&&!sameInventory(local,remote.data)){
-        if(getSHA()===remote.sha){
-          baseSHA=remote.sha;baseData=remote.data;localDirty=true;
-        }else{
-          conflictNotice('Previous local cache differs from GitHub');
-          return;
-        }
+        conflictNotice('Previous local cache differs from GitHub');
+        return;
       }else{acceptRemote(remote);return;}
     }
     if(sameInventory(local,remote.data)){acceptRemote(remote);return;}
