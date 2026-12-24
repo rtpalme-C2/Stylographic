@@ -247,6 +247,7 @@ tr.gifted td { opacity:.45; }
 .summary-bar-track{height:9px;background:var(--cream-dark);border-radius:8px;overflow:hidden}
 .summary-bar-fill{height:100%;background:var(--brass);border-radius:8px}
 .summary-bar-value{font-variant-numeric:tabular-nums;text-align:right}
+.summary-metrics{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
 .summary-metrics .metric-value{font-size:clamp(1.25rem,3vw,2.1rem);overflow-wrap:anywhere}
 @media(max-width:700px){.summary-grid{grid-template-columns:1fr}.summary-overview th,.summary-overview td{padding:9px 10px}.summary-grid .panel{padding:16px}}
 
@@ -583,18 +584,19 @@ function renderSummary(){
   const sets=i.length-bottles.length;
   const rows=[['Pens',p],['Inks',i],['Accessories',a]].map(([label,items])=>({label,count:items.length,retail:summarySum(items,'retail'),paid:summarySum(items,'purchase'),hasRetail:items.some(x=>x.retail!==null&&x.retail!==undefined&&x.retail!==''&&Number(x.retail)>0)}));
   const total=rows.reduce((n,r)=>n+r.paid,0);
+  const retailTotal=rows.reduce((n,r)=>n+r.retail,0);
   const working=p.filter(x=>x.status==='Working').length;
   const limited=bottles.filter(x=>x.limited).length;
   const incomplete=bottles.filter(x=>[x.color,x.size,x.shimmer,x.sheen,x.shading].some(v=>v===null||v===undefined||v==='')).length;
   const count=rows.reduce((n,r)=>n+r.count,0);
-  const metrics=[['Collection cost',summaryMoney(total)],['Pens currently inked',working+' / '+p.length],['Limited-edition inks',limited],['Inks needing details',incomplete]];
+  const metrics=[['Collection cost',summaryMoney(total)],['Collection value (retail)',summaryMoney(retailTotal)],['Pens currently inked',working+' / '+p.length],['Limited-edition inks',limited],['Inks needing details',incomplete]];
   document.getElementById('tab-content').innerHTML=
     '<h2 class="summary-heading">Collection overview</h2><p class="summary-intro">Your inventory at a glance, calculated from the current collection.</p>'+
     '<div class="metrics summary-metrics">'+metrics.map(([label,value])=>'<div class="metric"><div class="metric-label">'+esc(label)+'</div><div class="metric-value">'+esc(String(value))+'</div></div>').join('')+'</div>'+
-    '<div class="table-wrap summary-overview"><table><thead><tr><th scope="col">Category</th><th scope="col">Records</th><th scope="col">Recorded retail</th><th scope="col">Purchase cost</th></tr></thead><tbody>'+
-    rows.map(r=>'<tr><td>'+esc(r.label)+'</td><td>'+r.count+'</td><td>'+(r.hasRetail?summaryMoney(r.retail):'&mdash;')+'</td><td>'+summaryMoney(r.paid)+'</td></tr>').join('')+
-    '</tbody><tfoot><tr><td>Total</td><td>'+count+'</td><td>'+summaryMoney(rows.reduce((n,r)=>n+r.retail,0))+'</td><td>'+summaryMoney(total)+'</td></tr></tfoot></table></div>'+
-    '<p class="summary-note">Gifted records excluded. Ink records include '+bottles.length+' individual inks or additives and '+sets+' sample-set records. Set purchase costs are counted once as recorded. Retail is the recorded subtotal, not an appraisal; missing prices are not estimated. An em dash indicates no positive retail amount recorded.</p>'+
+    '<div class="table-wrap summary-overview"><table><thead><tr><th scope="col">Category</th><th scope="col">Records</th><th scope="col">Collection cost</th><th scope="col">Collection value (retail)</th></tr></thead><tbody>'+
+    rows.map(r=>'<tr><td>'+esc(r.label)+'</td><td>'+r.count+'</td><td>'+summaryMoney(r.paid)+'</td><td>'+(r.hasRetail?summaryMoney(r.retail):'&mdash;')+'</td></tr>').join('')+
+    '</tbody><tfoot><tr><td>Total</td><td>'+count+'</td><td>'+summaryMoney(total)+'</td><td>'+summaryMoney(retailTotal)+'</td></tr></tfoot></table></div>'+
+    '<p class="summary-note">Gifted records excluded. Ink records include '+bottles.length+' individual inks or additives and '+sets+' sample-set records. Set purchase costs are counted once as recorded. Collection cost is the recorded purchase total. Collection value is the recorded retail subtotal, not an appraisal; missing retail prices (including accessories without retail data) are not estimated. An em dash indicates no positive retail amount recorded.</p>'+
     '<div class="summary-grid">'+
     '<section class="panel"><h3 class="summary-heading">Purchase cost by category</h3>'+summaryBars(rows.map(r=>[r.label,r.paid]),summaryMoney)+'</section>'+
     '<section class="panel"><h3 class="summary-heading">Pens by nib size</h3>'+summaryBars(summaryGroups(p,'nib_size'),String)+'</section>'+
