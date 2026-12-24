@@ -234,6 +234,22 @@ tr.gifted td { opacity:.45; }
 .sheet .sh-foot { display:flex; gap:10px; padding:16px 20px 0; }
 .sheet .clear { flex:1; height:48px; border-radius:20px; border:1.5px solid var(--np-thread); background:#fff; font-size:.92rem; font-weight:500; font-family:inherit; cursor:pointer; color:var(--ink); }
 .sheet .apply { flex:2; height:48px; border-radius:20px; border:none; background:var(--np-main); color:#fff; font-size:.92rem; font-weight:600; font-family:inherit; cursor:pointer; }
+
+.summary-intro{margin:0 0 16px;color:var(--text-dim);font-size:.82rem;line-height:1.5}
+.summary-heading{font-size:1.1rem;font-weight:500;color:var(--gunmetal);margin:0 0 10px}
+.summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+.summary-grid .panel{margin:0;min-width:0}
+.summary-overview th:not(:first-child),.summary-overview td:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
+.summary-overview tfoot td{font-weight:600;background:var(--cream);border-top:1px solid var(--rule)}
+.summary-note{font-size:.72rem;color:var(--text-dim);line-height:1.5;margin:10px 0 0}
+.summary-bar-row{display:grid;grid-template-columns:minmax(80px,1fr) minmax(60px,2fr) auto;gap:10px;align-items:center;margin:10px 0;font-size:.76rem}
+.summary-bar-label{overflow-wrap:anywhere}
+.summary-bar-track{height:9px;background:var(--cream-dark);border-radius:8px;overflow:hidden}
+.summary-bar-fill{height:100%;background:var(--brass);border-radius:8px}
+.summary-bar-value{font-variant-numeric:tabular-nums;text-align:right}
+.summary-metrics .metric-value{font-size:clamp(1.25rem,3vw,2.1rem);overflow-wrap:anywhere}
+@media(max-width:700px){.summary-grid{grid-template-columns:1fr}.summary-overview th,.summary-overview td{padding:9px 10px}.summary-grid .panel{padding:16px}}
+
 </style>
 </head>
 <body>
@@ -292,11 +308,12 @@ tr.gifted td { opacity:.45; }
 </div>
 
 <div class="tab-bar">
-  <button class="tab active" onclick="showTab('pens',this)">Pens</button>
+  <button class="tab active" onclick="showTab('summary',this)">Summary</button>
+  <button class="tab" onclick="showTab('pens',this)">Pens</button>
   <button class="tab" onclick="showTab('inks',this)">Inks</button>
   <button class="tab" onclick="showTab('accessories',this)">Accessories</button>
   <button class="tab" onclick="showTab('journal',this)">Stylograph</button>
-  <button class="tab" onclick="showTab('pairing',this)">Pairing</button>
+  <button class="tab" onclick="showTab('pairing',this)">Pairings</button>
 </div>
 
 <div class="content" id="tab-content"></div>
@@ -505,7 +522,7 @@ let inks=stored?.inks||JSON.parse(JSON.stringify(SEED_INKS));
 let accessories=stored?.accessories||[{"id":"a1","name":"Triple Pen Nook - British Tan","type":"Travel","maker":"Esterbrook","purchase":90,"status":"Active","note":"SKU EBT103","supplier":"Atlas Stationers","order_number":"249268","order_date":"05/21/2025"},{"id":"a2","name":"Canvas Single Pen Sleeve - British Tan","type":"Travel","maker":"Esterbrook","purchase":32.32,"status":"Active","note":"SKU ECT100 · qty 2","supplier":"Atlas Stationers","order_number":"249268","order_date":"05/21/2025"},{"id":"a3","name":"A4 Master Slim Hardcover Notebook","type":"Notebook","maker":"Leuchtturm1917","purchase":35.5,"status":"Active","note":"SKU 330754","supplier":"Atlas Stationers","order_number":"248382","order_date":"05/17/2025"},{"id":"a4","name":"Converter","type":"Parts","maker":"Waterman","purchase":26.91,"status":"Active","note":"SKU 56010W · qty 3","supplier":"Atlas Stationers","order_number":"264244","order_date":"08/07/2025"},{"id":"a5","name":"Iro-Utsushi Dip Pen - Clear Blue - Medium","type":"Swatching","maker":"Pilot","purchase":6.4,"status":"Active","note":"SKU PIL-18292","supplier":"Atlas Stationers","order_number":"267963","order_date":"08/15/2025"},{"id":"a6","name":"Iro-Utsushi Dip Pen - Clear - Fine","type":"Swatching","maker":"Pilot","purchase":6.4,"status":"Active","note":"SKU PIL-18289","supplier":"Atlas Stationers","order_number":"267963","order_date":"08/15/2025"},{"id":"a7","name":"Ink Color Swatch Card - Ink Drop","type":"Swatching","maker":"Wearingeul","purchase":8,"status":"Active","note":"SKU 8809943910689 · qty 2","supplier":"Atlas Stationers","order_number":"267963","order_date":"08/15/2025"},{"id":"a8","name":"Handmade Wood Display - White Velvet","type":"Storage","maker":"Coins & More","purchase":273.74,"status":"Active","note":"Etsy order 7162025","supplier":"","order_number":"","order_date":""},{"id":"a9","name":"Handmade Wood Display with LEDs - White Velvet","type":"Storage","maker":"Coins & More","purchase":255.95,"status":"Active","note":"Etsy order 8032025","supplier":"","order_number":"","order_date":""},{"id":"a10","name":"Fountain Pen Converter","type":"Parts","maker":"Sailor","purchase":24,"status":"Active","note":"SKU 14-0806-220 · qty 2","supplier":"Atlas Stationers","order_number":"269706","order_date":"08/17/2025"},{"id":"a11","name":"Straight Glass Dip Pen - Eclat de Saphir","type":"Swatching","maker":"Jacques Herbin","purchase":19.2,"status":"Active","note":"SKU H21716. The \"straight\" or \"round\" pen description refers to the overall shape of the pen. This straight pen doesn't have the ball near the grip. It writes more like an Extra Fine/Fine. Pretty good for dabbing ink when using the end of the shaft.","supplier":"Atlas Stationers","order_number":"269706","order_date":"08/17/2025"},{"id":"a12","name":"Round Glass Dip Pen - Clear","type":"Swatching","maker":"Jacques Herbin","purchase":19.2,"status":"Active","note":"SKU H21401. Definitely more delicate than the straight glass pen. It feels more like Extra Fine when writing in the journal. Almost like cutting the page. The grip is ok, but not very smooth on the finger joint.","supplier":"Atlas Stationers","order_number":"269706","order_date":"08/17/2025"},{"id":"a13","name":"B6 Notebook | 2022 Edition | Grid","type":"Notebook","maker":"Wonderland222","purchase":16,"status":"Active","note":"SKU 192 B6 First Light","supplier":"","order_number":"","order_date":""},{"id":"a14","name":"A6 Notebook | 2022 Edition | Grid","type":"Notebook","maker":"Wonderland222","purchase":14,"status":"Active","note":"SKU 192 A6 First Light","supplier":"","order_number":"","order_date":""},{"id":"a15","name":"A6 Notebook | 2022 Edition","type":"Notebook","maker":"Wonderland222","purchase":19,"status":"Active","note":"SKU 192 A6 First Light","supplier":"","order_number":"","order_date":""},{"id":"a16","name":"Z28 Fountain Pen Converter","type":"Parts","maker":"Lamy","purchase":5.1,"status":"Active","note":"SKU LZ28","supplier":"Atlas Stationers","order_number":"271384","order_date":"08/25/2025"},{"id":"a17","name":"A4 Paper - White","type":"Paper","maker":"Tomoe River","purchase":17,"status":"Active","note":"SKU SR-A4P-W","supplier":"Atlas Stationers","order_number":"271384","order_date":"08/25/2025"},{"id":"a18","name":"Professional Watercolour Sable Brush, Round #3","type":"Swatching","maker":"Winsor & Newton","purchase":23.37,"status":"Active","note":"SKU 884955075111","supplier":"","order_number":"","order_date":""},{"id":"a19","name":"Professional Watercolour Sable Brush, Round #7","type":"Swatching","maker":"Winsor & Newton","purchase":33.2,"status":"Active","note":"SKU 094376973402","supplier":"","order_number":"","order_date":""},{"id":"a20","name":"12\" Guillotine Paper Cutter","type":"Paper","maker":"eCraft","purchase":25.99,"status":"Active","note":"SKU B0CB5P4HNT","supplier":"","order_number":"","order_date":""},{"id":"a21","name":"MD Notebook A5","type":"Notebook","maker":"Midori","purchase":20,"status":"Active","note":"SKU 15312006","supplier":"","order_number":"","order_date":""},{"id":"a22","name":"MD Notebook Cover","type":"Notebook","maker":"Midori","purchase":9.5,"status":"Active","note":"SKU 49839006","supplier":"","order_number":"","order_date":""}];
 let journal=stored?.journal||JSON.parse(JSON.stringify(SEED_JOURNAL));
 
-let currentTab='pens',penDetail=null,inkDetail=null,accDetail=null;
+let currentTab='summary',penDetail=null,inkDetail=null,accDetail=null;
 let penStatusFilter='',penNibFilter='',penLocFilter='',penMakerFilter='',inkColorFilter='',inkStatusFilter='',inkMakerFilter='',inkSortBy='name',inkSearchVal='',penSearchVal='',penSortBy='model',accSortBy='name',accSearchVal='',accTypeFilter='',accStatusFilter='';
 function setPenFilter(type,val){if(type==='status')penStatusFilter=val;else if(type==='location')penLocFilter=val;else penNibFilter=val;renderPens();}
 function setInkFilter(type,val){if(type==='color')inkColorFilter=val;else if(type==='maker')inkMakerFilter=val;else inkStatusFilter=val;renderInks();}
@@ -549,8 +566,41 @@ function imgFail(el){
   if(el===main){const nxt=left[0];if(nxt){main.src=nxt.src;nxt.classList.add('on');}else{const pn=blk.closest('.panel');blk.remove();if(pn)pn.classList.remove('has-img');}}
 }
 function showTab(tab,el){currentTab=tab;penDetail=null;inkDetail=null;accDetail=null;pairingState=null;document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));if(el)el.classList.add('active');render();}
-function render(){if(currentTab==='pens')penDetail?renderPenDetail():renderPens();else if(currentTab==='inks')inkDetail?renderInkDetail():renderInks();else if(currentTab==='accessories')accDetail?renderAccessoryDetail():renderAccessories();else if(currentTab==='pairing')renderPairing();else renderJournal();}
+function render(){if(currentTab==='summary')renderSummary();else if(currentTab==='pens')penDetail?renderPenDetail():renderPens();else if(currentTab==='inks')inkDetail?renderInkDetail():renderInks();else if(currentTab==='accessories')accDetail?renderAccessoryDetail():renderAccessories();else if(currentTab==='pairing')renderPairing();else renderJournal();}
 function activePens(){return pens.filter(p=>p.status!=='Gifted');}
+
+
+function summaryMoney(n){return n.toLocaleString('en-US',{style:'currency',currency:'USD'});}
+function summarySum(items,key){return items.reduce((sum,item)=>{const n=Number(item[key]);return sum+(Number.isFinite(n)?n:0);},0);}
+function summaryGroups(items,key){const counts=new Map();items.forEach(item=>{const label=item[key]||'Unspecified';counts.set(label,(counts.get(label)||0)+1);});return [...counts.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));}
+function summaryBars(rows,format){
+  const max=Math.max(1,...rows.map(r=>r[1]));
+  return rows.length?rows.map(([label,value])=>'<div class="summary-bar-row"><span class="summary-bar-label">'+esc(label)+'</span><div class="summary-bar-track" aria-hidden="true"><div class="summary-bar-fill" style="width:'+Math.max(0,value/max*100)+'%"></div></div><span class="summary-bar-value">'+esc(String(format(value)))+'</span></div>').join(''):'<p class="summary-note">No records yet.</p>';
+}
+function renderSummary(){
+  const p=activePens(),i=inks.filter(x=>x.status!=='Gifted'),a=accessories.filter(x=>x.status!=='Gifted');
+  const bottles=i.filter(x=>x.color!=='Sample Set'&&x.size!=='Sample Set');
+  const sets=i.length-bottles.length;
+  const rows=[['Pens',p],['Inks',i],['Accessories',a]].map(([label,items])=>({label,count:items.length,retail:summarySum(items,'retail'),paid:summarySum(items,'purchase'),hasRetail:items.some(x=>x.retail!==null&&x.retail!==undefined&&x.retail!==''&&Number(x.retail)>0)}));
+  const total=rows.reduce((n,r)=>n+r.paid,0);
+  const working=p.filter(x=>x.status==='Working').length;
+  const limited=bottles.filter(x=>x.limited).length;
+  const incomplete=bottles.filter(x=>[x.color,x.size,x.shimmer,x.sheen,x.shading].some(v=>v===null||v===undefined||v==='')).length;
+  const count=rows.reduce((n,r)=>n+r.count,0);
+  const metrics=[['Collection cost',summaryMoney(total)],['Pens currently inked',working+' / '+p.length],['Limited-edition inks',limited],['Inks needing details',incomplete]];
+  document.getElementById('tab-content').innerHTML=
+    '<h2 class="summary-heading">Collection overview</h2><p class="summary-intro">Your inventory at a glance, calculated from the current collection.</p>'+
+    '<div class="metrics summary-metrics">'+metrics.map(([label,value])=>'<div class="metric"><div class="metric-label">'+esc(label)+'</div><div class="metric-value">'+esc(String(value))+'</div></div>').join('')+'</div>'+
+    '<div class="table-wrap summary-overview"><table><thead><tr><th scope="col">Category</th><th scope="col">Records</th><th scope="col">Recorded retail</th><th scope="col">Purchase cost</th></tr></thead><tbody>'+
+    rows.map(r=>'<tr><td>'+esc(r.label)+'</td><td>'+r.count+'</td><td>'+(r.hasRetail?summaryMoney(r.retail):'&mdash;')+'</td><td>'+summaryMoney(r.paid)+'</td></tr>').join('')+
+    '</tbody><tfoot><tr><td>Total</td><td>'+count+'</td><td>'+summaryMoney(rows.reduce((n,r)=>n+r.retail,0))+'</td><td>'+summaryMoney(total)+'</td></tr></tfoot></table></div>'+
+    '<p class="summary-note">Gifted records excluded. Ink records include '+bottles.length+' individual inks or additives and '+sets+' sample-set records. Set purchase costs are counted once as recorded. Retail is the recorded subtotal, not an appraisal; missing prices are not estimated. An em dash indicates no positive retail amount recorded.</p>'+
+    '<div class="summary-grid">'+
+    '<section class="panel"><h3 class="summary-heading">Purchase cost by category</h3>'+summaryBars(rows.map(r=>[r.label,r.paid]),summaryMoney)+'</section>'+
+    '<section class="panel"><h3 class="summary-heading">Pens by nib size</h3>'+summaryBars(summaryGroups(p,'nib_size'),String)+'</section>'+
+    '<section class="panel"><h3 class="summary-heading">Inks by color family</h3>'+summaryBars(summaryGroups(bottles,'color'),String)+'</section>'+
+    '<section class="panel"><h3 class="summary-heading">Pens by maker</h3>'+summaryBars(summaryGroups(p,'maker'),String)+'</section></div>';
+}
 
 function renderPens(){
   const el=document.getElementById('tab-content');
