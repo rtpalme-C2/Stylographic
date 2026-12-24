@@ -623,6 +623,27 @@ function summaryBars(rows,format){
   const max=Math.max(1,...rows.map(r=>r[1]));
   return rows.length?rows.map(([label,value])=>'<div class="summary-bar-row"><span class="summary-bar-label">'+esc(label)+'</span><div class="summary-bar-track" aria-hidden="true"><div class="summary-bar-fill" style="width:'+Math.max(0,value/max*100)+'%"></div></div><span class="summary-bar-value">'+esc(String(format(value)))+'</span></div>').join(''):'<p class="summary-note">No records yet.</p>';
 }
+
+const INVENTORY_NOTE='Pen inventory completed';
+function inventoryHistory(){
+  return journal.filter(j=>typeof j.note==='string'&&j.note.startsWith(INVENTORY_NOTE)).slice().sort((a,b)=>new Date(b.date)-new Date(a.date));
+}
+function lastInventoryLabel(){
+  const entry=inventoryHistory()[0];
+  if(!entry)return 'Not recorded';
+  const date=new Date(entry.date);
+  return Number.isNaN(date.getTime())?entry.date:date.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+}
+function completePenInventory(){
+  const all=activePens(),count=all.filter(p=>caseAuditChecked.has(p.id)).length;
+  if(!all.length||count!==all.length){alert('Confirm every pen before recording a completed inventory.');return;}
+  const date=localYMD().split('-'),formatted=Number(date[1])+'/'+Number(date[2])+'/'+date[0];
+  if(inventoryHistory().some(j=>j.date===formatted)){alert('An inventory completion is already recorded for today.');return;}
+  if(!confirm('Record today as the completed pen inventory date?'))return;
+  journal.push({id:uid(),date:formatted,pen:'',ink:'',accessory:'',note:INVENTORY_NOTE+' — '+count+' of '+all.length+' pens confirmed.'});
+  scheduleSave();renderPenCases();
+}
+
 function renderSummary(){
   const p=activePens(),i=inks.filter(x=>x.status!=='Gifted'),a=accessories.filter(x=>x.status!=='Gifted');
   const bottles=i.filter(x=>x.color!=='Sample Set'&&x.size!=='Sample Set');
@@ -634,7 +655,7 @@ function renderSummary(){
   const limited=bottles.filter(x=>x.limited).length;
   const incomplete=bottles.filter(x=>[x.color,x.size,x.shimmer,x.sheen,x.shading].some(v=>v===null||v===undefined||v==='')).length;
   const count=rows.reduce((n,r)=>n+r.count,0);
-  const metrics=[['Collection cost',summaryMoney(total)],['Collection value (retail)',summaryMoney(retailTotal)],['Pens currently inked',working+' / '+p.length],['Limited-edition inks',limited],['Inks needing details',incomplete]];
+  const metrics=[['Collection cost',summaryMoney(total)],['Collection value (retail)',summaryMoney(retailTotal)],['Pens currently inked',working+' / '+p.length],['Limited-edition inks',limited],['Inks needing details',incomplete],['Last pen inventory',lastInventoryLabel()]];
   document.getElementById('tab-content').innerHTML=
     '<h2 class="summary-heading">Collection overview</h2><p class="summary-intro">Your inventory at a glance, calculated from the current collection.</p>'+
     '<div class="metrics summary-metrics">'+metrics.map(([label,value])=>'<div class="metric"><div class="metric-label">'+esc(label)+'</div><div class="metric-value">'+esc(String(value))+'</div></div>').join('')+'</div>'+
@@ -663,8 +684,9 @@ function renderPenCases(){
   document.getElementById('tab-content').innerHTML=
     '<h2 class="summary-heading">Inventory by case</h2><p class="summary-intro">Check each pen as you locate it. All non-gifted pens are included, independently of the regular list filters. Working pens may be outside their assigned case.</p>'+
     '<div class="metrics"><div class="metric"><div class="metric-label">Expected pens</div><div class="metric-value">'+all.length+'</div></div><div class="metric"><div class="metric-label">Confirmed</div><div class="metric-value">'+checked+'</div></div><div class="metric"><div class="metric-label">Remaining</div><div class="metric-value">'+(all.length-checked)+'</div></div><div class="metric"><div class="metric-label">Locations</div><div class="metric-value">'+groups.size+'</div></div></div>'+
-    '<div class="controls"><button class="ubtn" onclick="penCaseView=false;renderPens()">List view</button><button class="ubtn" onclick="if(confirm(\'Clear all inventory checkmarks?\')){caseAuditChecked.clear();renderPenCases();}">Reset checklist</button></div>'+
-    '<p class="summary-note">Checkmarks are temporary for this open app session and do not change pen records or sync to GitHub.</p>'+
+    '<p class="summary-note">Last completed inventory: <strong>'+esc(lastInventoryLabel())+'</strong></p>'+
+    '<div class="controls"><button class="ubtn" onclick="penCaseView=false;renderPens()">List view</button><button class="ubtn" '+(all.length>0&&checked===all.length?'':'disabled')+' onclick="completePenInventory()">Complete inventory</button><button class="ubtn" onclick="if(confirm(\'Clear all inventory checkmarks?\')){caseAuditChecked.clear();renderPenCases();}">Reset checklist</button></div>'+
+    '<p class="summary-note">Checkmarks are temporary. When all pens are confirmed, select Complete inventory to save the date and count permanently in Stylograph.</p>'+
     order.map(location=>{const items=groups.get(location).slice().sort((a,b)=>(a.maker||'').localeCompare(b.maker||'')||(a.model||'').localeCompare(b.model||''));const n=items.filter(p=>caseAuditChecked.has(p.id)).length;return '<section class="case-section"><div class="case-heading"><h3>'+esc(location)+'</h3><span>'+n+' / '+items.length+' confirmed</span></div><div class="table-wrap"><table class="case-table"><thead><tr><th scope="col">Found</th><th scope="col">Pen</th><th scope="col">Maker</th><th scope="col">Nib</th><th scope="col">Status</th><th scope="col">Ink</th></tr></thead><tbody>'+items.map(row).join('')+'</tbody></table></div></section>';}).join('');
 }
 
