@@ -1,0 +1,20 @@
+# Stylo management instructions
+
+Beau designated Ari and Dario to help manage Stylo on December 29, 2026, replacing the previous Claude workflow.
+
+## Start here
+
+- Read [STYLO_IMAGE_STANDARD.md](STYLO_IMAGE_STANDARD.md) before any pen image correction or upload. It is the canonical image standard.
+- App code: rtpalme-C2/Stylographic, primarily stylographic-inventory.html.
+- Live collection data: private repository rtpalme-C2/life-stuff-data, stylographic-inventory.json.
+- Managed images: Cloudinary cloud drbkhakzv, asset folder Stylo. Keep a single managed image library; use Cloudinary HTTPS URLs in inventory images arrays.
+- Read the current files and applicable instructions in both repositories before edits. Read the private repository's DESIGN_SYSTEM.md when changing app design or sync behavior and stylographic-agent-prompt.md for inventory entry guidance. Verify older guides against the current app and data; preserve newer fields and never silently force data into an outdated schema.
+
+## Working practices
+
+- Work within Beau's requested scope. App maintenance and inventory entry are distinct tasks; update the correct source.
+- Fetch the current inventory before every data edit; preserve IDs, unrelated records, fields, and schema version. Validate JSON, expected counts, and the intended diff; use the current SHA when writing.
+- Read the current app before code edits and run checks appropriate to the change. Never replace live data using embedded seed data or chat memory.
+- Preserve exact stored prices; whole-dollar display preferences do not authorize rounding stored purchase or retail values.
+- Never commit tokens or credentials. Keep private collection details out of the public app repository.
+- Report changes, validation, and unresolved issues. Do not claim another assistant has read these instructions; Ari and Dario should consult them at the start of future work.
