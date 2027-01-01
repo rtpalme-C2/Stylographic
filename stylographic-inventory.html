@@ -247,7 +247,7 @@ tr.gifted td { opacity:.45; }
 }
 
 /* ── Unified filter bar (family standard v1.9) ── */
-.ubar { display:flex; gap:10px; align-items:stretch; justify-content:safe center; margin-top:12px; overflow-x:auto; scrollbar-width:none; } .ubar::-webkit-scrollbar{display:none} .ubar .ubtn{flex-shrink:0}
+.ubar { display:flex; flex-wrap:wrap; gap:10px; align-items:stretch; justify-content:center; margin-top:12px; width:100%; min-width:0; }
 .ubar .ubtn { flex:none; display:flex; align-items:center; justify-content:center; gap:6px; height:44px; padding:0 16px; border-radius:20px; border:1.5px solid var(--np-thread); font-size:.9rem; background:#fff; color:var(--ink); font-weight:500; font-family:inherit; cursor:pointer; white-space:nowrap; }
 .ubar .ubtn .cnt { background:var(--np-main); color:#fff; font-size:.72rem; font-weight:700; min-width:22px; height:22px; border-radius:11px; display:inline-flex; align-items:center; justify-content:center; padding:0 6px; }
 .ubar .ubtn.add { background:var(--np-main); border-color:var(--np-main); color:#fff; font-weight:600; }
@@ -297,6 +297,21 @@ tr.gifted td { opacity:.45; }
 .case-table input[type=checkbox]{width:20px;height:20px;accent-color:var(--gunmetal);cursor:pointer;vertical-align:middle}
 .case-table .case-checked td{background:var(--cream)}
 .case-pen-link{font:inherit;text-align:left;color:var(--gunmetal);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+
+/* Keep flex children inside the viewport; only wide tables scroll sideways. */
+.controls,.controls > *,.table-wrap,.metric { min-width:0; }
+.table-wrap { max-width:100%; }
+.ubar .cnt[hidden] { display:none; }
+@media(max-width:600px) {
+  .ubar { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .ubar .ubtn { width:100%; min-width:0; height:auto; min-height:44px; padding:10px 8px; white-space:normal; overflow-wrap:anywhere; }
+  .ubar .ubtn.add:last-child:nth-child(3) { grid-column:1/-1; }
+  .controls .search-wrap { flex:none; min-width:0; }
+  .controls input { min-height:44px; font-size:16px; }
+  .metric { padding:12px; }
+  .metric-value { font-size:clamp(1.3rem,6vw,2.1rem); overflow-wrap:anywhere; }
+  .table-wrap table { min-width:700px; }
+}
 </style>
 </head>
 <body>
@@ -1875,4 +1890,5 @@ function syncStyloPills(){
   </div>
 </body>
 </html>
+
 
