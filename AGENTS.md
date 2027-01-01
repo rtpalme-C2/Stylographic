@@ -18,3 +18,7 @@ Beau designated Ari and Dario to help manage Stylo on December 29, 2026, replaci
 - Preserve exact stored prices; whole-dollar display preferences do not authorize rounding stored purchase or retail values.
 - Never commit tokens or credentials. Keep private collection details out of the public app repository.
 - Report changes, validation, and unresolved issues. Do not claim another assistant has read these instructions; Ari and Dario should consult them at the start of future work.
+
+## Accessory tracking retired — January 1, 2027
+
+Beau stopped tracking accessories. The active collection and summary totals cover pens and inks only. Do not add accessory inventory records or restore accessory navigation or journal entry fields unless Beau requests it. Existing accessories arrays and historical journal references remain preserved for compatibility, backup and recovery; keep them unchanged during normal saves.
