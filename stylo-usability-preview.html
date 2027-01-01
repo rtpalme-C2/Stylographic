@@ -365,6 +365,12 @@ tr.gifted td { opacity:.45; }
   .panel { padding:16px; }
   .panel-title { font-size:1.35rem; }
 }
+.ink-family { display:inline-flex; align-items:center; gap:8px; max-width:100%; }
+.ink-family-dot { display:inline-block; width:14px; height:14px; flex:0 0 14px; border-radius:50%; border:1px solid rgba(63,89,89,.28); }
+.ink-family-dot.is-clear { background:var(--paper); border:1px solid var(--np-accent); box-shadow:inset 0 0 0 3px #fff; }
+.ink-family-dot.is-set { background:conic-gradient(#748c9c 0deg 90deg,#83927b 90deg 180deg,#b9aa73 180deg 270deg,#ae7f7c 270deg); }
+.ink-family-dot.is-unknown { background:transparent; border-style:dashed; }
+@media(forced-colors:active) { .ink-family-dot { forced-color-adjust:none; } }
 </style>
 </head>
 <body>
@@ -1126,13 +1132,20 @@ function compareRecords(a,b,key,tie,direction){
   return (cmp||String(a[tie]||'').localeCompare(String(b[tie]||''),undefined,{sensitivity:'base',numeric:true}))*direction;
 }
 function resultsNote(count,total){return '<p class="results-note" role="status">Showing '+count+' of '+total+'</p>';}
+function inkFamilyLabel(value){
+  const palette={Black:'#555b59',Blue:'#748c9c',Brown:'#927c69',Clear:'clear',Gray:'#929996',Green:'#83927b',Orange:'#bd9678',Pink:'#bd999f',Purple:'#96869f',Red:'#ae7f7c',Teal:'#72948f',Yellow:'#b9aa73','Sample Set':'set'};
+  const label=displayLabel(value)||'Not recorded',key=Object.keys(palette).find(k=>k.toLowerCase()===String(value||'').trim().toLowerCase()),color=palette[key];
+  const style=color&&color!=='clear'&&color!=='set'?' style="background:'+color+'"':'';
+  const kind=color==='clear'?' is-clear':color==='set'?' is-set':!color?' is-unknown':'';
+  return '<span class="ink-family"><span class="ink-family-dot'+kind+'"'+style+' aria-hidden="true"></span><span>'+esc(label)+'</span></span>';
+}
 function cardField(label,value){return '<div><dt>'+esc(label)+'</dt><dd>'+esc(displayLabel(value)||'Not recorded')+'</dd></div>';}
 function cardOpen(kind,id){return esc('open'+kind+'('+JSON.stringify(id)+')');}
 function mobilePenCards(data){return '<div class="mobile-records">'+(data.length?data.map(p=>{
   const img=Array.isArray(p.images)&&p.images[0];
   return '<article class="record-card"><div class="record-heading">'+(img?'<img class="record-thumb" src="'+esc(img)+'" alt="" loading="lazy">':'')+'<div class="record-identity"><h3><button class="record-link" onclick="'+cardOpen('Pen',p.id)+'">'+esc(p.model)+'</button></h3><p>'+esc(p.maker)+'</p></div><span class="badge">'+esc(displayLabel(p.status))+'</span></div><dl class="record-fields">'+cardField('Nib size',p.nib_size)+cardField('Nib material',p.nib_type)+cardField(p.status==='Working'?'Current ink':'Last recorded ink',currentInkForPen(p))+cardField('Location',p.location)+'</dl></article>';
 }).join(''):'<p class="empty">No pens match. Change your search or clear filters.</p>')+'</div>';}
-function mobileInkCards(data){return '<div class="mobile-records">'+(data.length?data.map(i=>'<article class="record-card"><div class="record-heading"><div class="record-identity"><h3><button class="record-link" onclick="'+cardOpen('Ink',i.id)+'">'+esc(i.name)+'</button></h3><p>'+esc(i.maker)+'</p></div><span class="badge">'+esc(displayLabel(i.status))+'</span></div><dl class="record-fields">'+cardField('Color family',i.color)+cardField('Size',i.size)+cardField('Shimmer',i.shimmer)+cardField('Sheen',i.sheen)+cardField('Shading',i.shading)+'</dl></article>').join(''):'<p class="empty">No inks match. Change your search or clear filters.</p>')+'</div>';}
+function mobileInkCards(data){return '<div class="mobile-records">'+(data.length?data.map(i=>'<article class="record-card"><div class="record-heading"><div class="record-identity"><h3><button class="record-link" onclick="'+cardOpen('Ink',i.id)+'">'+esc(i.name)+'</button></h3><p>'+esc(i.maker)+'</p></div><span class="badge">'+esc(displayLabel(i.status))+'</span></div><dl class="record-fields">'+'<div><dt>Color family</dt><dd>'+inkFamilyLabel(i.color)+'</dd></div>'+cardField('Size',i.size)+cardField('Shimmer',i.shimmer)+cardField('Sheen',i.sheen)+cardField('Shading',i.shading)+'</dl></article>').join(''):'<p class="empty">No inks match. Change your search or clear filters.</p>')+'</div>';}
 function renderPens(){
   if(penCaseView){renderPenCases();return;}
   const el=document.getElementById('tab-content');
@@ -1331,7 +1344,7 @@ function renderInks(){
   ${resultsNote(data.length,inks.length)}${mobileInkCards(data)}
   <div class="table-wrap desktop-list"><table>
     <thead><tr><th>Ink name</th><th>Maker</th><th>Color</th><th>Size</th><th>Shimmer</th><th>Sheen</th><th>Shading</th><th>Limited</th><th>Status</th><th>Supplier</th></tr></thead>
-    <tbody>${data.map(i=>`<tr tabindex="0" role="link" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}" class="clickable" onclick="${esc('openInk('+JSON.stringify(i.id)+')')}"><td>${esc(i.name)}</td><td>${esc(i.maker)}</td><td>${esc(i.color)}</td><td>${esc(i.size)}</td><td><span class="badge ${i.shimmer==='Yes'?'b-yes':'b-no'}">${esc(i.shimmer||'\u2014')}</span></td><td><span class="badge ${i.sheen&&i.sheen!=='No'?'b-yes':'b-no'}">${esc(i.sheen||'\u2014')}</span></td><td><span class="badge ${i.shading&&i.shading!=='No'?'b-yes':'b-no'}">${esc(i.shading||'\u2014')}</span></td><td>${i.limited?'<span class="badge b-limited">Yes</span>':'<span class="badge b-no">No</span>'}</td><td><span class="badge b-${i.status==='En Route'?'enroute':(i.status||'resting').toLowerCase()}">${esc(displayLabel(i.status))}</span></td><td>${esc(i.supplier||'\u2014')}</td></tr>`).join('')}
+    <tbody>${data.map(i=>`<tr tabindex="0" role="link" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}" class="clickable" onclick="${esc('openInk('+JSON.stringify(i.id)+')')}"><td>${esc(i.name)}</td><td>${esc(i.maker)}</td><td>${inkFamilyLabel(i.color)}</td><td>${esc(i.size)}</td><td><span class="badge ${i.shimmer==='Yes'?'b-yes':'b-no'}">${esc(i.shimmer||'\u2014')}</span></td><td><span class="badge ${i.sheen&&i.sheen!=='No'?'b-yes':'b-no'}">${esc(i.sheen||'\u2014')}</span></td><td><span class="badge ${i.shading&&i.shading!=='No'?'b-yes':'b-no'}">${esc(i.shading||'\u2014')}</span></td><td>${i.limited?'<span class="badge b-limited">Yes</span>':'<span class="badge b-no">No</span>'}</td><td><span class="badge b-${i.status==='En Route'?'enroute':(i.status||'resting').toLowerCase()}">${esc(displayLabel(i.status))}</span></td><td>${esc(i.supplier||'\u2014')}</td></tr>`).join('')}
     ${data.length===0?'<tr><td colspan="10" style="text-align:center;color:#ccc;padding:3rem;font-style:italic;font-family:\'Plus Jakarta Sans\',sans-serif;font-size:1rem">No inks match</td></tr>':''}
     </tbody></table></div>`;
   if(inkSearchVal){const el2=document.getElementById('ink-search');if(el2){el2.focus();el2.setSelectionRange(el2.value.length,el2.value.length);}}
@@ -1349,7 +1362,7 @@ function renderInkDetail(){
       <span class="badge b-${i.status==='En Route'?'enroute':(i.status||'resting').toLowerCase()}">${esc(displayLabel(i.status))}</span>
     </div>
     <div class="detail-grid"><h3 class="detail-group">Item details</h3>
-      <div class="detail-row"><div class="detail-label">Color family</div><div class="detail-value">${esc(i.color)}</div></div>
+      <div class="detail-row"><div class="detail-label">Color family</div><div class="detail-value">${inkFamilyLabel(i.color)}</div></div>
       <div class="detail-row"><div class="detail-label">Size</div><div class="detail-value">${esc(i.size)}</div></div>
       <div class="detail-row form-full" style="grid-column:1/-1"><div class="detail-label">Currently inked in</div><div class="detail-value">${(()=>{const penList=pens.filter(p=>p.status==='Working'&&penUsesInk(p,i)).map(p=>p.model);return penList.length?penList.map(m=>esc(m)).join(', '):'\u2014';})()}</div></div>
       <div class="detail-row"><div class="detail-label">Shimmer</div><div class="detail-value"><span class="badge ${i.shimmer==='Yes'?'b-yes':'b-no'}">${esc(i.shimmer||'\u2014')}</span></div></div>
