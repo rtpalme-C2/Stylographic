@@ -2,7 +2,7 @@ const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
 const html=fs.readFileSync(require('node:path').join(__dirname,'..','stylographic-inventory.html'),'utf8');
 const script=[...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)][0][1];
 const inv=(name='Current')=>({_version:3,pens:[{id:'testpen',maker:'Example',model:name,nib_size:'Fine',nib_type:'Steel',status:'Resting',care:[],images:[],purchase:10,retail:20}],inks:[],accessories:[],journal:[]});
-function element(id){return {id,textContent:'',innerHTML:'',hidden:false,disabled:false,checked:false,open:false,style:{},value:'',className:'',classList:{add(){},remove(){}},addEventListener(){},showModal(){this.open=true;},close(){this.open=false;},focus(){},click(){},querySelectorAll(){return[];}};}
+function element(id){return {id,textContent:'',innerHTML:'',hidden:false,disabled:false,checked:false,open:false,style:{},value:'',className:'',classList:{add(){},remove(){},contains(){return false;}},addEventListener(){},showModal(){this.open=true;},close(){this.open=false;},focus(){},click(){},querySelectorAll(){return[];}};}
 async function setup({legacy=true,token=true}={}){
  const values=new Map(),els=new Map(),downloads=[];let timer=0;
  const local=inv(legacy?'Legacy':'Current');
@@ -11,7 +11,7 @@ async function setup({legacy=true,token=true}={}){
  const state={mode:'ok',writes:0,gets:0,storageFail:false,backupFail:false,confirm:true};
  const document={getElementById(id){if(!els.has(id))els.set(id,element(id));return els.get(id);},createElement(){return element('download');},querySelectorAll(){return[];},addEventListener(){},documentElement:{style:{}},body:{style:{}}};
  for(const id of ['sync-tools','sync-recovery'])document.getElementById(id);
- const c=vm.createContext({document,window:{addEventListener(){}},localStorage:{getItem:k=>values.get(k)??null,setItem(k,v){if(state.storageFail&&k==='stylographic_local')throw Error('Storage full');values.set(k,String(v));},removeItem:k=>values.delete(k)},URL:{createObjectURL(blob){if(state.backupFail)throw Error('Download unavailable');downloads.push(blob);return'blob:test';},revokeObjectURL(){}},Blob,TextDecoder,Uint8Array,atob,btoa,console,Date,confirm:()=>state.confirm,alert(){},setTimeout:()=>++timer,clearTimeout(){},setInterval:()=>1,clearInterval(){},requestAnimationFrame(){},location:{reload(){throw Error('Unexpected page reload');}},fetch:async(url,opts={})=>{
+ const c=vm.createContext({AbortController,document,window:{addEventListener(){}},localStorage:{getItem:k=>values.get(k)??null,setItem(k,v){if(state.storageFail&&k==='stylographic_local')throw Error('Storage full');values.set(k,String(v));},removeItem:k=>values.delete(k)},URL:{createObjectURL(blob){if(state.backupFail)throw Error('Download unavailable');downloads.push(blob);return'blob:test';},revokeObjectURL(){}},Blob,TextDecoder,Uint8Array,atob,btoa,console,Date,confirm:()=>state.confirm,alert(){},setTimeout:()=>++timer,clearTimeout(){},setInterval:()=>1,clearInterval(){},requestAnimationFrame(){},location:{reload(){throw Error('Unexpected page reload');}},fetch:async(url,opts={})=>{
   if(opts.method==='PUT'){state.writes++;return{ok:true,json:async()=>({content:{sha:'sha2'}})};}
   state.gets++;if(state.mode==='network')throw Error('Offline');if(['401','403','404'].includes(state.mode))return{ok:false,status:Number(state.mode)};
   if(state.mode==='malformed')return{ok:true,json:async()=>{throw Error('Invalid JSON');}};

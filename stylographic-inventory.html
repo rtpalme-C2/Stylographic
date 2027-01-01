@@ -88,6 +88,7 @@ header h1 em { font-style:italic; font-weight:200; color:var(--brass-light); }
 .sync-tool strong { display:block; font-weight:500; }
 .sync-tool span { display:block; font-size:.78rem; color:var(--text-mid); }
 .sync-tool:disabled { opacity:.5; cursor:not-allowed; }
+.sync-tool[hidden] { display:none; }
 .sync-tool.connection { margin-top:12px; border-bottom:0; }
 .recovery-step { margin:16px 0; padding:14px; border:1px solid var(--cream-dark); border-radius:8px; }
 .recovery-step h3 { font-size:.9rem; font-weight:500; margin-bottom:8px; }
@@ -328,13 +329,14 @@ tr.gifted td { opacity:.45; }
 
 <div class="sync-alert" id="sync-alert" hidden>
   <span id="sync-alert-message"></span>
-  <button onclick="openSyncTools()">Review</button>
+  <button onclick="reviewSyncProblem()">Review</button>
 </div>
 
 <dialog class="sync-dialog" id="sync-tools" aria-labelledby="sync-tools-title">
   <div class="sync-dialog-head"><h2 id="sync-tools-title">Sync &amp; backup</h2><button class="sync-dialog-close" onclick="document.getElementById('sync-tools').close()" aria-label="Close sync and backup">&times;</button></div>
   <div class="sync-dialog-body">
     <div class="sync-dialog-status" id="sync-detail" role="status">Not connected to GitHub</div>
+    <button class="sync-tool" id="btn-conflicts" hidden onclick="openSyncConflicts()"><strong>Review conflicting changes</strong><span>Choose which value to keep for each difference.</span></button>
     <button class="sync-tool" onclick="exportLocalBackup()"><strong>Download backup</strong><span>Save this device’s inventory as a file.</span></button>
     <button class="sync-tool" id="btn-reset" onclick="resetLocalData()"><strong>Back up &amp; reload from GitHub</strong><span>Recover a stale or conflicting local copy in two steps.</span></button>
     <button class="sync-tool connection" id="btn-disconnect" style="display:none" onclick="disconnectGitHub()"><strong>Disconnect GitHub</strong><span>Remove this device’s connection. Keep its local inventory.</span></button>
@@ -351,6 +353,16 @@ tr.gifted td { opacity:.45; }
     <div class="recovery-step"><h3>2. Replace this device’s copy</h3><p>We’ll check GitHub first. If it can’t be loaded safely, your current inventory stays here. Nothing will be written to GitHub.</p></div>
     <p id="recovery-message" role="status" aria-live="polite"></p>
     <div class="recovery-actions"><button id="recovery-cancel" onclick="closeSyncRecovery()">Cancel</button><button class="primary" id="recovery-reload" disabled onclick="reloadFromGitHubBackup()">Replace local copy</button></div>
+  </div>
+</dialog>
+
+<dialog class="sync-dialog" id="sync-conflicts" aria-labelledby="sync-conflicts-title">
+  <div class="sync-dialog-head"><h2 id="sync-conflicts-title">Review changes</h2><button class="sync-dialog-close" onclick="document.getElementById('sync-conflicts').close()" aria-label="Close conflict review">&times;</button></div>
+  <div class="sync-dialog-body">
+    <p>Both versions changed the same detail. Choose the value to keep. Other changes will be combined automatically.</p>
+    <div id="sync-conflict-fields"></div>
+    <p id="sync-conflict-message" role="status"></p>
+    <div class="recovery-actions"><button onclick="document.getElementById('sync-conflicts').close()">Decide later</button><button class="primary" onclick="resolveSyncConflicts()">Apply choices &amp; sync</button></div>
   </div>
 </dialog>
 
@@ -418,6 +430,17 @@ function localYMD() { const d = new Date(); return d.getFullYear() + '-' + Strin
 let pendingSave = false;
 let localDirty=false, baseSHA='', baseData=null, syncAgain=false, cacheFailed=false, syncConflict=false;
 let recoveryBackupJSON='', recoveryInProgress=false;
+let conflictPlan=null, retryTimer=null, retryDelay=2000, lastSyncTime=0;
+let rootMetadata={};
+let legacyBaselineSHA='';
+let adoptedDraftKey='',adoptedDraftValue='';
+const SYNC_LOCK='stylographic-inventory-sync';
+const DRAFT_PREFIX='stylographic_pending_';
+let draftID;
+let previousDraftKey='';
+try{const previous=sessionStorage.getItem('stylographic_tab_id');if(previous)previousDraftKey=DRAFT_PREFIX+previous;draftID=Date.now().toString(36)+'_'+Math.random().toString(36).slice(2);sessionStorage.setItem('stylographic_tab_id',draftID);}
+catch(e){draftID=Date.now().toString(36)+'_'+Math.random().toString(36).slice(2);}
+const DRAFT_KEY=DRAFT_PREFIX+draftID;
 const DATA_LISTS=['pens','inks','accessories','journal'];
 
 function getPAT()  { return localStorage.getItem(LS_PAT) || ''; }
@@ -458,24 +481,26 @@ async function savePAT() {
 }
 
 function disconnectGitHub() {
+  if(pendingSave){alert('Wait for the current sync to finish before disconnecting.');return;}
   if (!confirm('Remove GitHub token from this browser?\n\nLocal data will be kept.')) return;
   localStorage.removeItem(LS_PAT);
   localStorage.removeItem(LS_SHA);
+  clearTimeout(retryTimer);retryTimer=null;
   updateSetupBanner();
   setSyncStatus('disconnected', 'Not connected to GitHub');
 }
 
 function setSyncStatus(state, label) {
   const dot = document.getElementById('sync-dot');
-  const short = state==='connected' ? (label.startsWith('Saved')?'Saved':'Synced') : state==='saving' ? 'Syncing…' : state==='error' ? 'Needs attention' : 'Not connected';
+  const short = state==='connected' ? (label.startsWith('Saved')?'Saved':'Synced') : state==='saving' ? 'Syncing…' : state==='pending' ? 'Updates pending' : state==='offline' ? 'Offline · saved here' : state==='error' ? 'Needs attention' : 'Not connected';
   document.getElementById('sync-label').textContent = short;
   document.getElementById('sync-label').title = label;
   document.getElementById('sync-detail').textContent = label;
-  document.getElementById('sync-alert').hidden = state!=='error';
+  document.getElementById('sync-alert').hidden = state!=='error'&&state!=='offline';
   document.getElementById('sync-alert-message').textContent = label;
   dot.className = 'sync-dot';
   if (state === 'connected') dot.classList.add('connected');
-  else if (state === 'saving')    dot.classList.add('saving');
+  else if (state === 'saving'||state==='offline') dot.classList.add('saving');
   else if (state === 'error')     dot.classList.add('error');
 }
 
@@ -491,7 +516,7 @@ async function repoReachable() {
   } catch(e) { return false; }
 }
 
-function snapshot(){return JSON.parse(JSON.stringify({_version:DATA_VERSION,pens,inks,accessories,journal}));}
+function snapshot(){return JSON.parse(JSON.stringify({...rootMetadata,_version:DATA_VERSION,pens,inks,accessories,journal}));}
 function sameData(a,b){if(a===b)return true;if(!a||!b||typeof a!=='object'||typeof b!=='object')return false;if(Array.isArray(a)!==Array.isArray(b))return false;const ak=Object.keys(a).sort(),bk=Object.keys(b).sort();return ak.length===bk.length&&ak.every((k,i)=>k===bk[i]&&sameData(a[k],b[k]));}
 function sameInventory(a,b){return !!a&&!!b&&DATA_LISTS.every(k=>sameData(a[k],b[k]));}
 // A remote superset containing identical local records cannot discard any local record.
@@ -502,10 +527,20 @@ function remoteContainsLocal(local,remote){
   });
 }
 function fullInventory(a){return !!a&&DATA_LISTS.every(k=>Array.isArray(a[k])&&a[k].every(x=>x&&typeof x.id==='string'&&x.id)&&new Set(a[k].map(x=>x.id)).size===a[k].length);}
-function applyInventory(d){pens=d.pens;inks=d.inks;accessories=d.accessories;journal=d.journal;}
+function inventoryMetadata(d){return Object.fromEntries(Object.entries(d||{}).filter(([k])=>!DATA_LISTS.includes(k)&&k!=='_version'&&k!=='_sync'));}
+function applyInventory(d){rootMetadata=inventoryMetadata(d);pens=d.pens;inks=d.inks;accessories=d.accessories;journal=d.journal;}
 function persistLocal(){
   if(dataLocked)return false;
-  try{localStorage.setItem(LS_DATA_KEY,JSON.stringify({...snapshot(),_sync:{dirty:localDirty,baseSHA,baseData}}));cacheFailed=false;return true;}
+  try{
+    const value=JSON.stringify({...snapshot(),_sync:{dirty:localDirty,baseSHA,baseData,legacySHA:baseData?'':legacyBaselineSHA}});
+    // Keep pending edits in a tab-specific slot as well as the shared cache.
+    // Another tab refreshing the shared cache cannot erase this tab's saved work.
+    if(localDirty||syncConflict)localStorage.setItem(DRAFT_KEY,value);
+    localStorage.setItem(LS_DATA_KEY,value);
+    if(!localDirty&&!syncConflict)localStorage.removeItem(DRAFT_KEY);
+    if(!localDirty&&!syncConflict&&adoptedDraftKey&&localStorage.getItem(adoptedDraftKey)===adoptedDraftValue){localStorage.removeItem(adoptedDraftKey);adoptedDraftKey='';adoptedDraftValue='';}
+    cacheFailed=false;return true;
+  }
   catch(e){cacheFailed=true;setSyncStatus('error','Local backup failed — keep this page open and export a backup');return false;}
 }
 function exportLocalBackup(){
@@ -520,6 +555,7 @@ function resetLocalData(){
   if(pendingSave){alert('Wait for the current sync to finish, then try recovery again.');return;}
   if(!configOk()){alert('Connect GitHub before reloading its saved inventory.');return;}
   if(dataLocked){alert('Update this app before recovering a newer inventory version.');return;}
+  clearTimeout(saveTimer);saveTimer=null;clearTimeout(retryTimer);retryTimer=null;
   document.getElementById('sync-tools').close();
   recoveryBackupJSON='';
   const check=document.getElementById('recovery-confirm');check.checked=false;check.disabled=true;
@@ -553,7 +589,7 @@ function downloadRecoveryBackup(){
 async function reloadFromGitHubBackup(){
   if(recoveryInProgress||!document.getElementById('sync-recovery').open)return;
   if(!recoveryBackupJSON||!document.getElementById('recovery-confirm').checked)return;
-  if(!sameInventory(JSON.parse(recoveryBackupJSON),snapshot())){
+  if(!sameData(JSON.parse(recoveryBackupJSON),snapshot())){
     recoveryBackupJSON='';document.getElementById('recovery-confirm').checked=false;document.getElementById('recovery-confirm').disabled=true;
     document.getElementById('recovery-message').textContent='Your inventory changed after the backup. Download a fresh backup before replacing it.';
     updateRecoveryButton();return;
@@ -572,8 +608,11 @@ async function reloadFromGitHubBackup(){
     // No GitHub PUT and no removal of connection keys occurs in this recovery path.
     const data=JSON.parse(JSON.stringify(remote.data));
     localStorage.setItem(LS_DATA_KEY,JSON.stringify({...data,_sync:{dirty:false,baseSHA:remote.sha,baseData:data}}));
+    try{localStorage.removeItem(DRAFT_KEY);}catch(e){}
+    if(adoptedDraftKey){clearConsumedDrafts([{key:adoptedDraftKey,value:adoptedDraftValue}]);adoptedDraftKey='';adoptedDraftValue='';}
     applyInventory(data);baseSHA=remote.sha;baseData=JSON.parse(JSON.stringify(data));
     localDirty=false;syncConflict=false;cacheFailed=false;remoteReady=true;localTrusted=true;
+    conflictPlan=null;document.getElementById('btn-conflicts').hidden=true;
     try{setSHA(baseSHA);}catch(e){}
     render();setSyncStatus('connected','Synced from GitHub · '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}));
     document.getElementById('sync-recovery').close();
@@ -588,91 +627,245 @@ async function reloadFromGitHubBackup(){
   }
 }
 function mergeInventory(base,local,remote){
-  const out={_version:DATA_VERSION},conflicts=[];
-  for(const key of DATA_LISTS){
-    const b=new Map(base[key].map(x=>[x.id,x])),l=new Map(local[key].map(x=>[x.id,x])),r=new Map(remote[key].map(x=>[x.id,x]));
-    const ids=new Set([...r.keys(),...l.keys(),...b.keys()]);out[key]=[];
-    for(const id of ids){
-      const before=b.get(id),mine=l.get(id),theirs=r.get(id);
-      let chosen;
-      if(sameData(mine,theirs)||sameData(theirs,before))chosen=mine;
-      else if(sameData(mine,before))chosen=theirs;
-      else {conflicts.push(key+': '+(mine?.name||mine?.model||theirs?.name||theirs?.model||id));continue;}
-      if(chosen!==undefined)out[key].push(chosen);
+  const conflicts=[];
+  const plain=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+  const keyed=v=>Array.isArray(v)&&v.every(x=>plain(x)&&typeof x.id==='string')&&new Set(v.map(x=>x.id)).size===v.length;
+  function merge(b,l,r,path){
+    if(sameData(l,r)||sameData(r,b))return l;
+    if(sameData(l,b))return r;
+    // Only merge independently changed fields when a common record exists.
+    // A delete versus edit or a colliding new ID requires an explicit choice.
+    if(plain(b)&&plain(l)&&plain(r)){
+      const out={};
+      for(const key of new Set([...Object.keys(r),...Object.keys(l),...Object.keys(b)])){
+        const value=merge(b[key],l[key],r[key],path.concat(key));
+        if(value!==undefined)Object.defineProperty(out,key,{value,enumerable:true,writable:true,configurable:true});
+      }
+      return out;
     }
+    if(keyed(b)&&keyed(l)&&keyed(r)){
+      const bm=new Map(b.map(x=>[x.id,x])),lm=new Map(l.map(x=>[x.id,x])),rm=new Map(r.map(x=>[x.id,x]));
+      const out=[];
+      for(const id of new Set([...rm.keys(),...lm.keys(),...bm.keys()])){
+        const value=merge(bm.get(id),lm.get(id),rm.get(id),path.concat(id));
+        if(value!==undefined)out.push(value);
+      }
+      return out;
+    }
+    conflicts.push({path,mine:l,theirs:r});return l;
   }
+  // Preserve root metadata; do not truncate fields unknown to this app.
+  const out=merge(base,local,remote,[]);out._version=DATA_VERSION;
   return {data:out,conflicts};
 }
+function reviewSyncProblem(){if(conflictPlan)openSyncConflicts();else openSyncTools();}
+function conflictValue(value){
+  if(value===undefined)return 'Removed';
+  if(value===null||value==='')return 'Not set';
+  if(typeof value==='object')return JSON.stringify(value,null,2);
+  return String(value);
+}
+function openSyncConflicts(){
+  if(!conflictPlan)return;
+  document.getElementById('sync-tools').close();
+  document.getElementById('sync-conflict-message').textContent='';
+  document.getElementById('sync-conflict-fields').innerHTML=conflictPlan.conflicts.map((c,i)=>{
+    const localList=conflictPlan.local[c.path[0]],remoteList=conflictPlan.remote.data[c.path[0]];
+    const record=(Array.isArray(localList)?localList.find(x=>x.id===c.path[1]):null)||(Array.isArray(remoteList)?remoteList.find(x=>x.id===c.path[1]):null);
+    const name=record?.model||record?.name||c.path[0]||'Inventory';
+    const field=c.path.length>2?(c.path.includes('care')?'Care log · ':'')+c.path.at(-1).replaceAll('_',' '):'Entire record';
+    return `<div class="recovery-step"><h3>${esc(name)} · ${esc(field)}</h3><p style="white-space:pre-wrap;overflow-wrap:anywhere">This device: ${esc(conflictValue(c.mine))}</p><p style="white-space:pre-wrap;overflow-wrap:anywhere">GitHub: ${esc(conflictValue(c.theirs))}</p><label for="sync-choice-${i}">Keep</label><select id="sync-choice-${i}" style="width:100%;min-height:44px;margin-top:6px"><option value="">Choose a version…</option><option value="mine">This device’s value</option><option value="theirs">GitHub’s value</option></select></div>`;
+  }).join('');
+  document.getElementById('sync-conflicts').showModal();
+}
+function setMergeValue(root,path,value){
+  let node=root;
+  for(const part of path.slice(0,-1))node=Array.isArray(node)?node.find(x=>x.id===part):node[part];
+  const last=path.at(-1);
+  if(Array.isArray(node)){
+    const i=node.findIndex(x=>x.id===last);
+    if(value===undefined){if(i>=0)node.splice(i,1);}
+    else if(i>=0)node[i]=JSON.parse(JSON.stringify(value));
+    else node.push(JSON.parse(JSON.stringify(value)));
+  }else if(value===undefined)delete node[last];
+  else Object.defineProperty(node,last,{value:JSON.parse(JSON.stringify(value)),enumerable:true,writable:true,configurable:true});
+}
+function resolveSyncConflicts(){
+  if(!conflictPlan||pendingSave)return;
+  if(!sameData(snapshot(),conflictPlan.local)){document.getElementById('sync-conflicts').close();syncFromGitHub();return;}
+  const choices=conflictPlan.conflicts.map((c,i)=>document.getElementById('sync-choice-'+i).value);
+  if(choices.some(v=>v!=='mine'&&v!=='theirs')){document.getElementById('sync-conflict-message').textContent='Choose a version for every difference before syncing.';return;}
+  const data=JSON.parse(JSON.stringify(conflictPlan.data));
+  conflictPlan.conflicts.forEach((c,i)=>setMergeValue(data,c.path,choices[i]==='mine'?c.mine:c.theirs));
+  const sources=conflictPlan.sources||[];
+  baseSHA=conflictPlan.remote.sha;baseData=JSON.parse(JSON.stringify(conflictPlan.remote.data));
+  applyInventory(data);localDirty=true;syncConflict=false;
+  if(!persistLocal())return;
+  clearConsumedDrafts(sources);
+  conflictPlan=null;document.getElementById('btn-conflicts').hidden=true;
+  document.getElementById('sync-conflicts').close();render();syncFromGitHub();
+}
 async function readInventoryVersion(){
-  const res=await fetch(GH_API_URL,{cache:'no-store',headers:{'Authorization':'Bearer '+getPAT(),'Accept':'application/vnd.github+json'}});
-  if(!res.ok)throw Error('GitHub read failed (HTTP '+res.status+')');
-  const file=await res.json();
+  const file=await githubJSON(GH_API_URL);
+  return decodeInventoryVersion(file);
+}
+function decodeInventoryVersion(file){
   if(!file.sha||file.encoding!=='base64'||!file.content)throw Error('GitHub did not return a complete version');
   const data=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(file.content.replace(/\s/g,'')),c=>c.charCodeAt(0))));
   if(!fullInventory(data))throw Error('Unrecognized inventory — no changes written');
+  if(!Number.isInteger(data._version)||data._version<1)throw Error('Inventory schema version is missing or invalid');
   if(Number(data._version)>DATA_VERSION)throw Error('Newer inventory version — update app before syncing');
+  if(!DATA_LISTS.some(k=>data[k].length))throw Error('GitHub inventory is empty — local copy kept');
   return {sha:file.sha,data};
+}
+async function githubJSON(url,options={}){
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),15000);
+  try{
+    let res;
+    try{res=await fetch(url,{...options,cache:'no-store',signal:controller.signal,headers:{'Authorization':'Bearer '+getPAT(),'Accept':'application/vnd.github+json',...(options.headers||{})}});}
+    catch(e){const err=Error('GitHub is temporarily unreachable');err.retryable=true;throw err;}
+    if(!res.ok){const err=Error('GitHub request failed (HTTP '+res.status+')');err.status=res.status;err.retryable=res.status===409||res.status===429||res.status>=500;throw err;}
+    return await res.json();
+  }finally{clearTimeout(timeout);}
+}
+function inventoryFormOpen(){return !!document.getElementById('modal-root').innerHTML;}
+function syncDialogOpen(){return ['sync-recovery','sync-conflicts','sync-tools'].some(id=>document.getElementById(id).open)||document.getElementById('pat-modal').classList.contains('open');}
+function scheduleSyncRetry(){
+  clearTimeout(retryTimer);
+  if(!configOk()||syncConflict||dataLocked)return;
+  retryTimer=setTimeout(()=>{retryTimer=null;requestInventoryRefresh();},retryDelay);
+  retryDelay=Math.min(retryDelay*2,60000);
+}
+function requestInventoryRefresh(){
+  if(!configOk()||dataLocked||recoveryInProgress||syncConflict||document.visibilityState==='hidden'||inventoryFormOpen()||syncDialogOpen())return;
+  return syncFromGitHub({background:true});
+}
+async function restoreLegacyBaseline(){
+  const sha=legacyBaselineSHA;
+  if(!/^[a-f0-9]{40}$/i.test(sha))return false;
+  const historic=decodeInventoryVersion(await githubJSON(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/git/blobs/${sha}`));
+  if(historic.sha!==sha)return false;
+  baseSHA=sha;baseData=JSON.parse(JSON.stringify(historic.data));
+  localDirty=!sameData(snapshot(),baseData);
+  return persistLocal();
 }
 function conflictNotice(message){
   syncConflict=true;localDirty=true;persistLocal();
-  setSyncStatus('error',message+' — local changes retained; export backup');
+  setSyncStatus('error',message+(conflictPlan?' — edits kept on this device':' — local copy retained; back up before recovery'));
 }
 function acceptRemote(remote){
   applyInventory(JSON.parse(JSON.stringify(remote.data)));
   baseSHA=remote.sha;baseData=JSON.parse(JSON.stringify(remote.data));
   localDirty=false;syncConflict=false;remoteReady=true;
+  conflictPlan=null;document.getElementById('btn-conflicts').hidden=true;
   const saved=persistLocal();render();
   try{setSHA(baseSHA);}catch(e){}
   if(saved)setSyncStatus('connected','Synced from GitHub · '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}));
 }
-async function syncFromGitHub(){
+function nextPendingCopy(){
+  for(let i=0;i<localStorage.length;i++){
+    const key=localStorage.key(i);if(key===DRAFT_KEY||!key?.startsWith(DRAFT_PREFIX))continue;
+    try{
+      const value=localStorage.getItem(key),data=JSON.parse(value);
+      if(data?._sync?.dirty&&fullInventory(data)&&fullInventory(data._sync.baseData)&&data._version<=DATA_VERSION)return {key,value,data};
+    }catch(e){}
+  }
+  return null;
+}
+function clearConsumedDrafts(sources){
+  for(const s of sources)if(localStorage.getItem(s.key)===s.value)localStorage.removeItem(s.key);
+}
+async function syncFromGitHub(options={}){
   if(!configOk()){setSyncStatus('error','Connect GitHub to sync; local changes retained');return;}
   if(dataLocked){lockedNotice('data file is from a newer app version');return;}
-  if(pendingSave){syncAgain=true;return;}
+  if(recoveryInProgress)return;
+  if(options.background&&(inventoryFormOpen()||syncDialogOpen()))return;
+  if(pendingSave){if(!options.background)syncAgain=true;return;}
+  if(inventoryFormOpen()){setSyncStatus('pending','Updates will refresh after you finish editing');return;}
   pendingSave=true;syncAgain=false;
-  clearTimeout(saveTimer);saveTimer=null;
+  clearTimeout(saveTimer);saveTimer=null;clearTimeout(retryTimer);retryTimer=null;
   setSyncStatus('saving',localDirty?'Syncing pending changes…':'Loading from GitHub…');
+  async function exchange(){
+    for(let attempt=0;attempt<3;attempt++){
+      const remote=await readInventoryVersion();
+      lastSyncTime=Date.now();remoteReady=true;
+      if(inventoryFormOpen()){setSyncStatus('pending','Updates will refresh after you finish editing');return;}
+      if(!baseSHA||!baseData||!fullInventory(baseData)){
+        const local=snapshot();
+        if(remoteContainsLocal(local,remote.data)&&(!localTrusted||sameData(local,remote.data))){acceptRemote(remote);return;}
+        if(!localTrusted&&!localDirty){acceptRemote(remote);return;}
+        try{
+          if(!await restoreLegacyBaseline()){
+            if(remoteContainsLocal(snapshot(),remote.data)){acceptRemote(remote);return;}
+            conflictNotice('This older local copy needs a backup and baseline review');return;
+          }
+        }catch(e){
+          if(e.retryable)throw e;
+          if(remoteContainsLocal(snapshot(),remote.data)){acceptRemote(remote);return;}
+          conflictNotice('This older local copy needs a backup and baseline review');return;
+        }
+      }
+      if(inventoryFormOpen()){setSyncStatus('pending','Updates will refresh after you finish editing');return;}
+      const local=snapshot();
+      // A stored baseline, not a remembered dirty flag, determines whether edits exist.
+      localDirty=!sameData(local,baseData);
+      const merged=(!localDirty||sameData(local,remote.data))?{data:remote.data,conflicts:[]}:mergeInventory(baseData,local,remote.data);
+      const sources=[];
+      const pending=nextPendingCopy();
+      if(pending&&!merged.conflicts.length){
+        const other={...pending.data};delete other._sync;
+        const combined=mergeInventory(pending.data._sync.baseData,other,merged.data);
+        merged.data=combined.data;merged.conflicts.push(...combined.conflicts);sources.push(pending);
+      }
+      if(merged.conflicts.length){
+        conflictPlan={...merged,local,remote,sources};document.getElementById('btn-conflicts').hidden=false;
+        conflictNotice(merged.conflicts.length+' conflicting detail'+(merged.conflicts.length===1?'':'s')+' — choose which values to keep');return;
+      }
+      const payload=JSON.parse(JSON.stringify(merged.data));
+      if(sameData(payload,remote.data)){acceptRemote(remote);clearConsumedDrafts(sources);if(nextPendingCopy())syncAgain=true;return;}
+      for(const key of DATA_LISTS){
+        if(remote.data[key].length>=3&&payload[key].length<Math.ceil(remote.data[key].length*.6))throw Error('This change would remove many '+key+' records — review the local copy before saving');
+      }
+      // Save the original pending edits before any write. If a response is lost,
+      // the next read/merge recognizes the committed IDs without duplicating them.
+      localDirty=true;if(!persistLocal())return;
+      let result;
+      try{
+        result=await githubJSON(GH_API_URL,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:'Stylographic update · '+localYMD(),content:btoa(unescape(encodeURIComponent(JSON.stringify(payload,null,2)))),sha:remote.sha})});
+      }catch(e){if((e.status===409||e.status===422)&&attempt<2)continue;throw e;}
+      if(!result.content?.sha){const err=Error('Save could not be confirmed');err.retryable=true;throw err;}
+      if(inventoryFormOpen()){setSyncStatus('pending','Saved changes; incoming updates will refresh after editing');return;}
+      const current=snapshot();
+      const duringSave=mergeInventory(local,current,payload);
+      baseSHA=result.content.sha;baseData=payload;
+      if(duringSave.conflicts.length){
+        applyInventory(JSON.parse(JSON.stringify(duringSave.data)));
+        conflictPlan={...duringSave,local:snapshot(),remote:{sha:baseSHA,data:payload}};
+        document.getElementById('btn-conflicts').hidden=false;
+        conflictNotice('An edit made during saving overlaps an incoming change — review the detail');return;
+      }
+      applyInventory(JSON.parse(JSON.stringify(duringSave.data)));
+      localDirty=!sameData(snapshot(),payload);syncConflict=false;conflictPlan=null;
+      document.getElementById('btn-conflicts').hidden=true;
+      const saved=persistLocal();render();try{setSHA(baseSHA);}catch(e){}
+      if(saved){clearConsumedDrafts(sources);if(nextPendingCopy())syncAgain=true;}
+      if(localDirty){syncAgain=true;setSyncStatus('saving','Additional changes pending…');}
+      else if(saved)setSyncStatus('connected','Saved to GitHub · '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}));
+      return;
+    }
+  }
   try{
-    const remote=await readInventoryVersion();
-    const local=snapshot();remoteReady=true;
-    // Recover legacy caches even if an earlier sync attempt marked them dirty.
-    if((!baseSHA||!baseData)&&remoteContainsLocal(local,remote.data)){acceptRemote(remote);return;}
-    if(!localDirty){
-      // Legacy cache has no reliable dirty flag. Preserve differences rather than discarding them.
-      if(localTrusted&&!baseSHA&&!sameInventory(local,remote.data)){
-        conflictNotice('Previous local cache differs from GitHub');
-        return;
-      }else{acceptRemote(remote);return;}
-    }
-    if(sameInventory(local,remote.data)){acceptRemote(remote);return;}
-    if(!baseSHA||!baseData||!fullInventory(baseData)){
-      conflictNotice('Cannot safely identify the version your changes were based on');return;
-    }
-    let payload=local;
-    if(remote.sha!==baseSHA){
-      const merged=mergeInventory(baseData,local,remote.data);
-      if(merged.conflicts.length){conflictNotice('Conflicting edits: '+merged.conflicts.slice(0,3).join(', '));return;}
-      payload=merged.data;
-    }
-    // Keep the new remote base and merged changes locally before attempting any write.
-    applyInventory(JSON.parse(JSON.stringify(payload)));baseSHA=remote.sha;baseData=remote.data;
-    localDirty=true;syncConflict=false;persistLocal();render();
-    const content=btoa(unescape(encodeURIComponent(JSON.stringify(payload,null,2))));
-    const res=await fetch(GH_API_URL,{method:'PUT',headers:{'Authorization':'Bearer '+getPAT(),'Accept':'application/vnd.github+json','Content-Type':'application/json'},body:JSON.stringify({message:'Stylographic update · '+localYMD(),content,sha:remote.sha})});
-    if(!res.ok)throw Error('GitHub save failed (HTTP '+res.status+')');
-    const result=await res.json();
-    if(!result.content?.sha)throw Error('Save could not be confirmed');
-    baseSHA=result.content.sha;baseData=payload;localDirty=!sameInventory(snapshot(),payload);
-    const saved=persistLocal();
-    if(localDirty){syncAgain=true;setSyncStatus('saving','Additional changes pending…');}
-    else if(saved)setSyncStatus('connected','Saved to GitHub · '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}));
-    try{setSHA(baseSHA);}catch(e){}
+    if(typeof navigator!=='undefined'&&navigator.locks?.request)await navigator.locks.request(SYNC_LOCK,exchange);
+    else await exchange();
+    if(!syncConflict&&!cacheFailed)retryDelay=2000;
   }catch(e){
     if(localDirty)persistLocal();
-    setSyncStatus('error',e.message+' — '+(cacheFailed?'export backup before closing':localDirty?'changes kept locally; use Sync now':'no remote data replaced'));
+    syncAgain=false;
+    setSyncStatus(e.retryable?'offline':'error',e.message+' — '+(cacheFailed?'export backup before closing':localDirty?'edits saved on this device':'showing the last loaded copy'));
+    if(e.retryable)scheduleSyncRetry();
   }finally{
     pendingSave=false;
-    if(syncAgain&&!syncConflict&&configOk()){syncAgain=false;clearTimeout(saveTimer);saveTimer=setTimeout(()=>{saveTimer=null;syncFromGitHub();},250);}
+    if(syncAgain&&!syncConflict&&!cacheFailed&&configOk()){syncAgain=false;clearTimeout(saveTimer);saveTimer=setTimeout(()=>{saveTimer=null;syncFromGitHub();},700);}
   }
 }
 function saveToGitHub(){return syncFromGitHub();}
@@ -683,7 +876,7 @@ function scheduleSave(){
   if(syncConflict){setSyncStatus('error','Sync conflict — local changes retained; export backup');return;}
   if(pendingSave){syncAgain=true;return;}
   if(saved)setSyncStatus('saving','Changes saved locally · GitHub sync pending…');
-  clearTimeout(saveTimer);saveTimer=setTimeout(()=>{saveTimer=null;syncFromGitHub();},250);
+  clearTimeout(saveTimer);saveTimer=setTimeout(()=>{saveTimer=null;syncFromGitHub();},700);
 }
 
 // DATA_VERSION says which schema a file was written with. It is NEVER used to discard data
@@ -703,15 +896,28 @@ const SEED_JOURNAL=[{"id":"j4","date":"8/19/2025","pen":"Viper - Brown","ink":""
 
 let stored=null;
 try{
-  const raw=JSON.parse(localStorage.getItem(LS_DATA_KEY));
+  let value=localStorage.getItem(previousDraftKey||DRAFT_KEY);
+  if(value&&previousDraftKey){adoptedDraftKey=previousDraftKey;adoptedDraftValue=value;}
+  if(!value){
+    // Recover a pending copy left by a closed tab before using the shared cache.
+    for(let i=0;i<localStorage.length;i++){
+      const key=localStorage.key(i);if(!key?.startsWith(DRAFT_PREFIX))continue;
+      const candidate=localStorage.getItem(key);
+      try{const draft=JSON.parse(candidate);if(fullInventory(draft)&&draft._sync?.dirty){value=candidate;adoptedDraftKey=key;adoptedDraftValue=candidate;break;}}catch(e){}
+    }
+  }
+  const raw=JSON.parse(value||localStorage.getItem(LS_DATA_KEY));
   if(isRecognised(raw)){ stored=raw; if(Number(raw._version)>DATA_VERSION) dataLocked=true; }
 }catch(e){}
 localTrusted=!!stored;
+rootMetadata=inventoryMetadata(stored);
+legacyBaselineSHA=stored?._sync?.legacySHA||(!adoptedDraftKey?getSHA():'');
 if(stored?._sync){localDirty=!!stored._sync.dirty;baseSHA=stored._sync.baseSHA||'';baseData=stored._sync.baseData||null;}
 let pens=stored?.pens||JSON.parse(JSON.stringify(SEED_PENS));
 let inks=stored?.inks||JSON.parse(JSON.stringify(SEED_INKS));
 let accessories=stored?.accessories||[{"id":"a1","name":"Triple Pen Nook - British Tan","type":"Travel","maker":"Esterbrook","purchase":90,"status":"Active","note":"SKU EBT103","supplier":"Atlas Stationers","order_number":"249268","order_date":"05/21/2025"},{"id":"a2","name":"Canvas Single Pen Sleeve - British Tan","type":"Travel","maker":"Esterbrook","purchase":32.32,"status":"Active","note":"SKU ECT100 · qty 2","supplier":"Atlas Stationers","order_number":"249268","order_date":"05/21/2025"},{"id":"a3","name":"A4 Master Slim Hardcover Notebook","type":"Notebook","maker":"Leuchtturm1917","purchase":35.5,"status":"Active","note":"SKU 330754","supplier":"Atlas Stationers","order_number":"248382","order_date":"05/17/2025"},{"id":"a4","name":"Converter","type":"Parts","maker":"Waterman","purchase":26.91,"status":"Active","note":"SKU 56010W · qty 3","supplier":"Atlas Stationers","order_number":"264244","order_date":"08/07/2025"},{"id":"a5","name":"Iro-Utsushi Dip Pen - Clear Blue - Medium","type":"Swatching","maker":"Pilot","purchase":6.4,"status":"Active","note":"SKU PIL-18292","supplier":"Atlas Stationers","order_number":"267963","order_date":"08/15/2025"},{"id":"a6","name":"Iro-Utsushi Dip Pen - Clear - Fine","type":"Swatching","maker":"Pilot","purchase":6.4,"status":"Active","note":"SKU PIL-18289","supplier":"Atlas Stationers","order_number":"267963","order_date":"08/15/2025"},{"id":"a7","name":"Ink Color Swatch Card - Ink Drop","type":"Swatching","maker":"Wearingeul","purchase":8,"status":"Active","note":"SKU 8809943910689 · qty 2","supplier":"Atlas Stationers","order_number":"267963","order_date":"08/15/2025"},{"id":"a8","name":"Handmade Wood Display - White Velvet","type":"Storage","maker":"Coins & More","purchase":273.74,"status":"Active","note":"Etsy order 7162025","supplier":"","order_number":"","order_date":""},{"id":"a9","name":"Handmade Wood Display with LEDs - White Velvet","type":"Storage","maker":"Coins & More","purchase":255.95,"status":"Active","note":"Etsy order 8032025","supplier":"","order_number":"","order_date":""},{"id":"a10","name":"Fountain Pen Converter","type":"Parts","maker":"Sailor","purchase":24,"status":"Active","note":"SKU 14-0806-220 · qty 2","supplier":"Atlas Stationers","order_number":"269706","order_date":"08/17/2025"},{"id":"a11","name":"Straight Glass Dip Pen - Eclat de Saphir","type":"Swatching","maker":"Jacques Herbin","purchase":19.2,"status":"Active","note":"SKU H21716. The \"straight\" or \"round\" pen description refers to the overall shape of the pen. This straight pen doesn't have the ball near the grip. It writes more like an Extra Fine/Fine. Pretty good for dabbing ink when using the end of the shaft.","supplier":"Atlas Stationers","order_number":"269706","order_date":"08/17/2025"},{"id":"a12","name":"Round Glass Dip Pen - Clear","type":"Swatching","maker":"Jacques Herbin","purchase":19.2,"status":"Active","note":"SKU H21401. Definitely more delicate than the straight glass pen. It feels more like Extra Fine when writing in the journal. Almost like cutting the page. The grip is ok, but not very smooth on the finger joint.","supplier":"Atlas Stationers","order_number":"269706","order_date":"08/17/2025"},{"id":"a13","name":"B6 Notebook | 2022 Edition | Grid","type":"Notebook","maker":"Wonderland222","purchase":16,"status":"Active","note":"SKU 192 B6 First Light","supplier":"","order_number":"","order_date":""},{"id":"a14","name":"A6 Notebook | 2022 Edition | Grid","type":"Notebook","maker":"Wonderland222","purchase":14,"status":"Active","note":"SKU 192 A6 First Light","supplier":"","order_number":"","order_date":""},{"id":"a15","name":"A6 Notebook | 2022 Edition","type":"Notebook","maker":"Wonderland222","purchase":19,"status":"Active","note":"SKU 192 A6 First Light","supplier":"","order_number":"","order_date":""},{"id":"a16","name":"Z28 Fountain Pen Converter","type":"Parts","maker":"Lamy","purchase":5.1,"status":"Active","note":"SKU LZ28","supplier":"Atlas Stationers","order_number":"271384","order_date":"08/25/2025"},{"id":"a17","name":"A4 Paper - White","type":"Paper","maker":"Tomoe River","purchase":17,"status":"Active","note":"SKU SR-A4P-W","supplier":"Atlas Stationers","order_number":"271384","order_date":"08/25/2025"},{"id":"a18","name":"Professional Watercolour Sable Brush, Round #3","type":"Swatching","maker":"Winsor & Newton","purchase":23.37,"status":"Active","note":"SKU 884955075111","supplier":"","order_number":"","order_date":""},{"id":"a19","name":"Professional Watercolour Sable Brush, Round #7","type":"Swatching","maker":"Winsor & Newton","purchase":33.2,"status":"Active","note":"SKU 094376973402","supplier":"","order_number":"","order_date":""},{"id":"a20","name":"12\" Guillotine Paper Cutter","type":"Paper","maker":"eCraft","purchase":25.99,"status":"Active","note":"SKU B0CB5P4HNT","supplier":"","order_number":"","order_date":""},{"id":"a21","name":"MD Notebook A5","type":"Notebook","maker":"Midori","purchase":20,"status":"Active","note":"SKU 15312006","supplier":"","order_number":"","order_date":""},{"id":"a22","name":"MD Notebook Cover","type":"Notebook","maker":"Midori","purchase":9.5,"status":"Active","note":"SKU 49839006","supplier":"","order_number":"","order_date":""}];
 let journal=stored?.journal||JSON.parse(JSON.stringify(SEED_JOURNAL));
+if(configOk()&&!stored){pens=[];inks=[];accessories=[];journal=[];}
 
 let penCaseView=false,caseAuditChecked=new Set();
 let currentTab='summary',penDetail=null,inkDetail=null,accDetail=null;
@@ -1523,7 +1729,7 @@ function showModal(title,body,onSave){
   modalCallback=onSave;
   document.getElementById('modal-root').innerHTML=`<div class="modal-overlay" onclick="if(event.target===this)closeModal()"><div class="modal"><div class="modal-title">${esc(title)}</div>${body}<div class="modal-footer"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="modalCallback&&modalCallback()">Save</button></div></div></div>`;
 }
-function closeModal(){document.getElementById('modal-root').innerHTML='';modalCallback=null;}
+function closeModal(){document.getElementById('modal-root').innerHTML='';modalCallback=null;setTimeout(requestInventoryRefresh,300);}
 
 updateSetupBanner();
 render();
@@ -1535,8 +1741,14 @@ if (configOk()) {
   setSyncStatus('disconnected', 'Not connected to GitHub');
 }
 
-window.addEventListener('online',()=>{if(localDirty&&!syncConflict&&configOk())syncFromGitHub();});
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&localDirty&&!syncConflict&&configOk())syncFromGitHub();});
+window.addEventListener('online',requestInventoryRefresh);
+window.addEventListener('focus',requestInventoryRefresh);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')requestInventoryRefresh();});
+window.addEventListener('storage',e=>{
+  if(e.key===LS_PAT){updateSetupBanner();if(!configOk()){setSyncStatus('disconnected','Disconnected on this browser — local data kept');return;}}
+  if(e.key===LS_DATA_KEY||e.key===LS_PAT)requestInventoryRefresh();
+});
+setInterval(requestInventoryRefresh,60000);
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { closeModal(); closePATModal(); }
 });

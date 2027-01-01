@@ -1,17 +1,42 @@
-# Stylo sync and recovery
+# Stylo sync lifecycle
 
-The maintenance header shows a short status, Sync now (or Connect GitHub), and More. More opens Sync & backup. Full sync details remain in that menu; failures also show a visible Review notice.
+Updated January 1, 2027. GitHub remains the shared inventory; Cloudinary remains the image library. This redesign changes the sync lifecycle, not the collection schema or data.
 
-## Recovery
+## Normal use
 
-1. Open More → Back up & reload from GitHub.
-2. Download a backup and confirm that the file is saved.
-3. Select Replace local copy. This replaces this device's inventory with the verified GitHub inventory. Unsynced edits remain in the downloaded backup; they are not merged automatically.
+- Stylo reads current GitHub data on opening, returning to a visible tab, regaining focus, reconnecting, and every 60 seconds while visible.
+- Refresh is deferred while an inventory edit form or maintenance dialog is open. Closing an inventory form schedules a refresh.
+- Saves are automatic after edits. Saved means GitHub acknowledged the version and the local baseline was stored.
+- Temporary connection failures keep edits in browser storage and retry with increasing delays up to 60 seconds. Authentication, invalid data, and genuine conflicts require attention.
+- Browser-only storage is not an independent permanent backup: keep important exports, and do not clear browser data with pending edits.
 
-Recovery performs a fresh authenticated read. It refuses failed, malformed, newer-schema, or empty inventories and keeps the local inventory if the read or local storage fails. It never writes to GitHub and preserves connection keys and other apps' data. Changes made after downloading require a new backup. Normal conflict-aware syncing remains separate.
+## Merge and concurrency
 
-On phones the menu and recovery dialog use a bottom sheet, with controls at least 44 CSS pixels high. Device appearance still needs confirmation on the owner's iPhone.
+Every write first reads the current inventory and uses its current file SHA. A three-way comparison uses the device's stored baseline, its pending edits, and the fresh GitHub file.
 
-## Checks
+Different fields of the same record merge automatically. Collections and care logs merge by record/event ID; primitive arrays such as image URLs require a choice if both versions change them differently. Delete-versus-edit and colliding new IDs also require a choice.
 
-Run `node tests/sync-recovery.cjs` from a checkout. The 16 mocked-DOM functional scenarios cover recovery, read and storage failures, downloaded backups without credentials, cancellation, missing connection, changed-after-backup detection, and normal edit saving. These tests do not replace visual browser or iPhone testing.
+A genuine conflict exposes the specific record and field in More → Review conflicting changes, with no default choice. Independent changes are retained. Applying choices starts another fresh read/merge so changes made during review are not silently overwritten.
+
+A SHA race triggers up to three fresh read/merge attempts. Unacknowledged writes remain pending; a subsequent read recognizes already committed IDs. Edits made while a write is awaiting acknowledgement are merged back instead of discarded.
+
+Web Locks serialize exchange operations across same-origin tabs when supported; current-SHA writes and bounded retries remain the cross-device protection. Each document gets its own pending-copy slot, with session recovery. Pending copies left by closed tabs are adopted and consolidated using their own baselines; a source slot is removed only if it still equals the copy consumed. Genuine conflicts across these copies still need review.
+
+Older caches can recover a missing baseline from their saved historical GitHub blob SHA. Without a verifiable common baseline, the app retains the local data and asks for review rather than guessing.
+
+## Safety and recovery
+
+Failed, malformed, empty, or newer-schema reads never lead to a write. A reduction below 60% of any remote list containing at least three records is blocked for review. Unknown record and root metadata is preserved.
+
+More → Back up & reload from GitHub remains an explicit fallback. Download and confirm a backup before replacing this device's inventory. This read-only recovery makes no GitHub write and retains connection keys and unrelated apps' storage.
+
+## Verification
+
+Run:
+
+- `node tests/sync-lifecycle.cjs`
+- `node tests/sync-recovery.cjs`
+
+33 lifecycle scenarios simulate independent devices and assistant edits, concurrent care entries, explicit field choices, lost responses, offline reload, pending-copy consolidation, legacy baselines, SHA races, in-flight edits, edit forms, metadata preservation, failed reads, storage failures, and the bulk-loss guard. Another 16 recovery scenarios cover backup-first reload and connection preservation.
+
+These are deterministic functional tests with mocked browser DOM/storage and GitHub responses, not tests against the live inventory. Actual iPhone/iPad appearance, background suspension, and download behavior still require on-device confirmation. Existing inventory and Cloudinary assets are not changed by deploying this code.
