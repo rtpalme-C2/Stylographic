@@ -40,3 +40,15 @@ Run:
 33 lifecycle scenarios simulate independent devices and assistant edits, concurrent care entries, explicit field choices, lost responses, offline reload, pending-copy consolidation, legacy baselines, SHA races, in-flight edits, edit forms, metadata preservation, failed reads, storage failures, and the bulk-loss guard. Another 16 recovery scenarios cover backup-first reload and connection preservation.
 
 These are deterministic functional tests with mocked browser DOM/storage and GitHub responses, not tests against the live inventory. Actual iPhone/iPad appearance, background suspension, and download behavior still require on-device confirmation. Existing inventory and Cloudinary assets are not changed by deploying this code.
+
+## Backup file restoration and care drafts
+
+More → Restore a backup file accepts a Stylo JSON export up to 10 MB. The app rejects empty/newer/malformed files, duplicate IDs, invalid prices and credential-bearing data. Connect and sync pending work first. Review the current/backup record counts, download the current inventory, confirm it is saved, and select Save. The restored inventory becomes pending local work and uses the normal fresh-read merge. Same-field conflicts and suspicious record reductions remain blocked for review. Connection keys are never imported.
+
+The pre-repair inventory is also saved outside GitHub in Beau's ChatGPT saved files. Keep monthly dated exports and an export before bulk changes; automatic scheduled backups are not configured. An image URL in JSON is a reference, not a copy of the Cloudinary original.
+
+Unsaved inline care fields are retained in tab session storage and block background replacement. Finish the entry or select Discard draft. Pairing selections are identified by record IDs and validated against fresh records at confirmation.
+
+New first-use browsers show an empty collection until connected. Previously cached data remains on its device; current public HTML no longer contains historical starter records. Old Git commit history was not erased.
+
+16 additional regression scenarios cover these repairs. All 33 sync lifecycle and 16 recovery scenarios continue to pass.
