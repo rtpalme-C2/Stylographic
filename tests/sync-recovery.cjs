@@ -2,7 +2,7 @@ const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
 const html=fs.readFileSync(require('node:path').join(__dirname,'..','stylographic-inventory.html'),'utf8');
 const script=[...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)][0][1];
 const inv=(name='Current')=>({_version:3,pens:[{id:'testpen',maker:'Example',model:name,nib_size:'Fine',nib_type:'Steel',status:'Resting',care:[],images:[],purchase:10,retail:20}],inks:[],accessories:[],journal:[]});
-function element(id){return {id,textContent:'',innerHTML:'',hidden:false,disabled:false,checked:false,open:false,style:{},value:'',className:'',classList:{add(){},remove(){},contains(){return false;}},addEventListener(){},showModal(){this.open=true;},close(){this.open=false;},focus(){},click(){},querySelectorAll(){return[];}};}
+function element(id){return {id,textContent:'',innerHTML:'',hidden:false,disabled:false,checked:false,open:false,style:{},value:'',className:'',setAttribute(){},removeAttribute(){},classList:{add(){},remove(){},contains(){return false;}},addEventListener(){},showModal(){this.open=true;},close(){this.open=false;},focus(){},click(){},querySelectorAll(){return[];}};}
 async function setup({legacy=true,token=true}={}){
  const values=new Map(),els=new Map(),downloads=[];let timer=0;
  const local=inv(legacy?'Legacy':'Current');
@@ -26,7 +26,7 @@ async function prepare(t){t.run('resetLocalData()');assert(t.els.get('sync-recov
 (async()=>{
  let checks=0;
  {
-  const t=await setup();assert.equal(t.els.get('sync-label').textContent,'Needs attention');assert.equal(t.state.writes,0);const data=await prepare(t);assert.equal(data.pens[0].model,'Legacy');await t.run('reloadFromGitHubBackup()');
+  const t=await setup();assert.equal(t.els.get('sync-label').textContent,'Needs Attention');assert.equal(t.state.writes,0);const data=await prepare(t);assert.equal(data.pens[0].model,'Legacy');await t.run('reloadFromGitHubBackup()');
   const saved=JSON.parse(t.values.get('stylographic_local'));assert.equal(saved.pens[0].model,'Current');assert.equal(saved._sync.dirty,false);assert.equal(saved._sync.baseSHA,'sha1');assert.equal(t.values.get('stylographic_gh_pat'),'test-token');assert.equal(t.values.get('stylographic_anthropic_key'),'ai-key');assert.equal(t.values.get('other_app_local'),'untouched');assert.equal(t.state.writes,0);assert(!t.els.get('sync-recovery').open);checks++;
  }
  for(const mode of ['network','401','403','404','malformed','invalid','newer','empty','storage']){
