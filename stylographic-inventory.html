@@ -412,7 +412,6 @@ tr.gifted td { opacity:.45; }
   <button class="tab active" onclick="showTab('summary',this)">Summary</button>
   <button class="tab" onclick="showTab('pens',this)">Pens</button>
   <button class="tab" onclick="showTab('inks',this)">Inks</button>
-  <button class="tab" onclick="showTab('accessories',this)">Accessories</button>
   <button class="tab" onclick="showTab('journal',this)">Stylograph</button>
   <button class="tab" onclick="showTab('pairing',this)">Pairings</button>
 </div>
@@ -978,8 +977,8 @@ function imgFail(el){
   if(left.length<=1){const strip=blk.querySelector('.img-thumbs');if(strip)strip.remove();}
   if(el===main){const nxt=left[0];if(nxt){main.src=nxt.src;nxt.classList.add('on');}else{const pn=blk.closest('.panel');blk.remove();if(pn)pn.classList.remove('has-img');}}
 }
-function showTab(tab,el){currentTab=tab;penDetail=null;inkDetail=null;accDetail=null;pairingState=null;document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));if(el)el.classList.add('active');render();}
-function render(){if(currentTab==='summary')renderSummary();else if(currentTab==='pens')penDetail?renderPenDetail():renderPens();else if(currentTab==='inks')inkDetail?renderInkDetail():renderInks();else if(currentTab==='accessories')accDetail?renderAccessoryDetail():renderAccessories();else if(currentTab==='pairing')renderPairing();else renderJournal();}
+function showTab(tab,el){if(tab==='accessories')tab='summary';currentTab=tab;penDetail=null;inkDetail=null;accDetail=null;pairingState=null;document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));if(el)el.classList.add('active');render();}
+function render(){if(currentTab==='summary')renderSummary();else if(currentTab==='pens')penDetail?renderPenDetail():renderPens();else if(currentTab==='inks')inkDetail?renderInkDetail():renderInks();else if(currentTab==='pairing')renderPairing();else renderJournal();}
 function activePens(){return pens.filter(p=>p.status!=='Gifted');}
 
 
@@ -1012,10 +1011,10 @@ function completePenInventory(){
 }
 
 function renderSummary(){
-  const p=activePens(),i=inks.filter(x=>x.status!=='Gifted'),a=accessories.filter(x=>x.status!=='Gifted');
+  const p=activePens(),i=inks.filter(x=>x.status!=='Gifted');
   const bottles=i.filter(x=>x.color!=='Sample Set'&&x.size!=='Sample Set');
   const sets=i.length-bottles.length;
-  const rows=[['Pens',p],['Inks',i],['Accessories',a]].map(([label,items])=>({label,count:items.length,retail:summarySum(items,'retail'),paid:summarySum(items,'purchase'),hasRetail:items.some(x=>x.retail!==null&&x.retail!==undefined&&x.retail!==''&&Number(x.retail)>0)}));
+  const rows=[['Pens',p],['Inks',i]].map(([label,items])=>({label,count:items.length,retail:summarySum(items,'retail'),paid:summarySum(items,'purchase'),hasRetail:items.some(x=>x.retail!==null&&x.retail!==undefined&&x.retail!==''&&Number(x.retail)>0)}));
   const total=rows.reduce((n,r)=>n+r.paid,0);
   const retailTotal=rows.reduce((n,r)=>n+r.retail,0);
   const working=p.filter(x=>x.status==='Working').length;
@@ -1024,12 +1023,12 @@ function renderSummary(){
   const count=rows.reduce((n,r)=>n+r.count,0);
   const metrics=[['Collection cost',summaryMoney(total)],['Collection value (retail)',summaryMoney(retailTotal)],['Pens currently inked',working+' / '+p.length],['Limited-edition inks',limited],['Inks needing details',incomplete],['Last pen inventory',lastInventoryLabel()]];
   document.getElementById('tab-content').innerHTML=
-    '<h2 class="summary-heading">Collection overview</h2><p class="summary-intro">Your inventory at a glance, calculated from the current collection.</p>'+
+    '<h2 class="summary-heading">Collection overview</h2><p class="summary-intro">Your pens and inks at a glance, calculated from the current collection.</p>'+
     '<div class="metrics summary-metrics">'+metrics.map(([label,value])=>'<div class="metric"><div class="metric-label">'+esc(label)+'</div><div class="metric-value">'+esc(String(value))+'</div></div>').join('')+'</div>'+
     '<div class="table-wrap summary-overview"><table><thead><tr><th scope="col">Category</th><th scope="col">Records</th><th scope="col">Collection cost</th><th scope="col">Collection value (retail)</th></tr></thead><tbody>'+
     rows.map(r=>'<tr><td>'+esc(r.label)+'</td><td>'+r.count+'</td><td>'+summaryMoney(r.paid)+'</td><td>'+(r.hasRetail?summaryMoney(r.retail):'&mdash;')+'</td></tr>').join('')+
     '</tbody><tfoot><tr><td>Total</td><td>'+count+'</td><td>'+summaryMoney(total)+'</td><td>'+summaryMoney(retailTotal)+'</td></tr></tfoot></table></div>'+
-    '<p class="summary-note">Gifted records excluded. Ink records include '+bottles.length+' individual inks or additives and '+sets+' sample-set records. Set purchase costs are counted once as recorded. Collection cost is the recorded purchase total. Collection value is the recorded retail subtotal, not an appraisal; missing retail prices (including accessories without retail data) are not estimated. An em dash indicates no positive retail amount recorded.</p>'+
+    '<p class="summary-note">Gifted records excluded. Ink records include '+bottles.length+' individual inks or additives and '+sets+' sample-set records. Set purchase costs are counted once as recorded. Collection cost is the recorded purchase total. Collection value is the recorded retail subtotal, not an appraisal; missing retail prices are not estimated. An em dash indicates no positive retail amount recorded.</p>'+
     '<div class="summary-grid">'+
     '<section class="panel"><h3 class="summary-heading">Purchase cost by category</h3>'+summaryBars(rows.map(r=>[r.label,r.paid]),summaryMoney)+'</section>'+
     '<section class="panel"><h3 class="summary-heading">Pens by nib size</h3>'+summaryBars(summaryGroups(p,'nib_size'),String)+'</section>'+
@@ -1258,137 +1257,6 @@ function showEditInk(id){
   showModal('Edit ink',`<div class="form-grid"><div class="form-row form-full"><div class="form-label">Ink name</div><input type="text" id="f-name" value="${esc(i.name)}"></div><div class="form-row"><div class="form-label">Maker</div><input type="text" id="f-maker" value="${esc(i.maker)}"></div><div class="form-row"><div class="form-label">Color family</div><input type="text" id="f-color" value="${esc(i.color)}"></div><div class="form-row"><div class="form-label">Size</div><input type="text" id="f-size" value="${esc(i.size)}"></div><div class="form-row"><div class="form-label">Shimmer</div><select id="f-shimmer">${['','No','Yes'].map(v=>`<option value="${v}"${i.shimmer===v?' selected':''}>${v||'\u2014'}</option>`).join('')}</select></div><div class="form-row"><div class="form-label">Sheen</div><select id="f-sheen">${['','No','Low','Medium','High'].map(v=>`<option value="${v}"${i.sheen===v?' selected':''}>${v||'\u2014'}</option>`).join('')}</select></div><div class="form-row"><div class="form-label">Shading</div><select id="f-shading">${['','No','Low','Medium','High'].map(v=>`<option value="${v}"${i.shading===v?' selected':''}>${v||'\u2014'}</option>`).join('')}</select></div><div class="form-row"><div class="form-label">Limited edition</div><select id="f-limited"><option value="false"${!i.limited?' selected':''}>No</option><option value="true"${i.limited?' selected':''}>Yes</option></select></div><div class="form-row"><div class="form-label">Status</div><select id="f-status">${['Resting','En Route','Working'].map(s=>`<option value="${s}"${i.status===s?' selected':''}>${s}</option>`).join('')}</select></div><div class="form-row"><div class="form-label">Retail price</div><input type="text" id="f-retail" value="${i.retail??''}"></div><div class="form-row"><div class="form-label">Purchase price</div><input type="text" id="f-purchase" value="${i.purchase??''}"></div><div class="form-row form-full"><div class="form-label">Supplier</div><input type="text" id="f-supplier" value="${esc(i.supplier||'')}"></div><div class="form-row"><div class="form-label">Order number</div><input type="text" id="f-order-number" value="${esc(i.order_number||'')}"></div><div class="form-row"><div class="form-label">Order date</div><input type="date" id="f-order-date" value="${toDateInput(i.order_date)}"></div>${imagesField(i.images)}</div>`,()=>{i.name=document.getElementById('f-name').value.trim()||i.name;i.maker=document.getElementById('f-maker').value.trim()||i.maker;i.color=document.getElementById('f-color').value;i.size=document.getElementById('f-size').value;i.shimmer=document.getElementById('f-shimmer').value;i.sheen=document.getElementById('f-sheen').value;i.shading=document.getElementById('f-shading').value;i.limited=document.getElementById('f-limited').value==='true';i.status=document.getElementById('f-status').value;{const rv=document.getElementById('f-retail').value.trim();i.retail=rv===''?null:(parseFloat(rv)||0);}i.purchase=parseFloat(document.getElementById('f-purchase').value)||0;i.supplier=document.getElementById('f-supplier').value.trim();i.order_number=document.getElementById('f-order-number').value.trim();i.order_date=parseOrderDate(document.getElementById('f-order-date').value);applyImages(i);scheduleSave();closeModal();renderInkDetail();});
 }
 
-function renderAccessories(){
-  const el=document.getElementById('tab-content');
-  const sv=accSearchVal;
-  const tf=accTypeFilter;
-  const sf=accStatusFilter;
-  const so=accSortBy;
-  const types=[...new Set(accessories.map(a=>a.type).filter(Boolean))].sort();
-  const data=accessories.filter(a=>
-    (!sv||a.name.toLowerCase().includes(sv.toLowerCase())||a.maker.toLowerCase().includes(sv.toLowerCase())||(a.type||'').toLowerCase().includes(sv.toLowerCase()))&&
-    (!tf||a.type===tf)&&(!sf||a.status===sf)).sort((a,b)=>{
-    if(so==='maker'){const c=(a.maker||'').localeCompare(b.maker||'');return c!==0?c:a.name.localeCompare(b.name);}
-    if(so==='type'){const c=(a.type||'').localeCompare(b.type||'');return c!==0?c:a.name.localeCompare(b.name);}
-    if(so==='supplier'){const as=a.supplier||'';const bs=b.supplier||'';if(!as&&bs)return 1;if(as&&!bs)return -1;const c=as.localeCompare(bs);return c!==0?c:a.name.localeCompare(b.name);}
-    return a.name.localeCompare(b.name);
-  });
-  const active=accessories.filter(a=>a.status==='Active').length;
-  const stored=accessories.filter(a=>a.status==='Stored').length;
-  const tv=accessories.reduce((s,a)=>s+(a.purchase||0),0);
-  el.innerHTML=`
-  <div class="metrics">
-    <div class="metric"><div class="metric-label">Total</div><div class="metric-value">${accessories.length}</div></div>
-    <div class="metric"><div class="metric-label">Active</div><div class="metric-value">${active}</div></div>
-    <div class="metric"><div class="metric-label">Stored</div><div class="metric-value">${stored}</div></div>
-    <div class="metric"><div class="metric-label">Collection value</div><div class="metric-value">${tv>0?'$'+tv.toLocaleString('en-US',{maximumFractionDigits:0}):'\u2014'}</div></div>
-  </div>
-  <div class="controls" style="flex-direction:column;align-items:stretch;gap:6px">
-    <div class="search-wrap" style="width:100%"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><input id="acc-search" placeholder="Search accessories\u2026" value="${esc(sv)}" oninput="accSearchVal=this.value;renderAccessories()"></div>
-    <div class="ubar">
-      <button class="ubtn" onclick="openStyloSheet()">\u2630 Filters <span class="cnt" id="acc-fcount" hidden></span></button>
-      <button class="ubtn" onclick="openStyloSheet('sort')">\u21C5 <span id="acc-slabel">Name</span></button>
-      <button class="ubtn add" onclick="showAddAccessory()">+ Add accessory</button>
-    </div>
-    <div class="chips" id="acc-chips"></div>
-  </div>
-  <div class="table-wrap"><table>
-    <thead><tr><th>Name</th><th>Type</th><th>Maker</th><th>Status</th><th>Purchase</th><th>Notes</th></tr></thead>
-    <tbody>${data.map(a=>`<tr class="${a.status==='Gifted'?'gifted':''}">
-      <td style="font-weight:500"><a href="#" style="color:inherit;text-decoration:none" onclick="openAccessory('${a.id}');return false">${esc(a.name)}</a>${Array.isArray(a.images)&&a.images.length?' <span title="Has image" style="color:var(--text-faint);font-size:.7rem">\u25a3</span>':''}</td>
-      <td>${esc(a.type||'\u2014')}</td>
-      <td>${esc(a.maker||'\u2014')}</td>
-      <td><span class="badge b-${(a.status||'active').toLowerCase()}">${esc(a.status)}</span></td>
-      <td>${a.purchase>0?'$'+a.purchase.toFixed(2):'\u2014'}</td>
-      <td style="color:var(--text-dim);font-size:.75rem;max-width:260px">${esc(a.note||'')}</td>
-    </tr><tr style="border-bottom:1px solid var(--cream-dark)"><td colspan="6" style="padding:0 14px 10px;text-align:right">
-      <button class="btn" style="font-size:.6rem;padding:3px 10px" onclick="showEditAccessory('${a.id}')">Edit</button>
-      <button class="btn btn-danger" style="font-size:.6rem;padding:3px 10px;margin-left:4px" onclick="deleteAccessory('${a.id}')">Remove</button>
-    </td></tr>`).join('')}
-    ${data.length===0?'<tr><td colspan="6" style="text-align:center;color:#ccc;padding:3rem;font-style:italic;font-family:\'Plus Jakarta Sans\',sans-serif;font-size:1rem">No accessories match</td></tr>':''}
-    </tbody></table></div>`;
-  if(accSearchVal){const el2=document.getElementById('acc-search');if(el2){el2.focus();el2.setSelectionRange(el2.value.length,el2.value.length);}}
-  syncStyloPills();
-}
-
-function openAccessory(id){accDetail=id;renderAccessoryDetail();}
-function renderAccessoryDetail(){
-  const a=accessories.find(x=>x.id===accDetail);if(!a){accDetail=null;renderAccessories();return;}
-  document.getElementById('tab-content').innerHTML=`<button class="back-btn" onclick="accDetail=null;renderAccessories()">\u2190 Back to accessories</button>
-  <div class="panel${imageBlock(a)?' has-img':''}">
-    ${imageBlock(a)}
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px">
-      <div><div class="panel-title">${esc(a.name)}</div><div class="panel-sub">${esc(a.maker||'\u2014')}</div></div>
-      <span class="badge b-${(a.status||'active').toLowerCase()}">${esc(a.status)}</span>
-    </div>
-    <div class="detail-grid">
-      <div class="detail-row"><div class="detail-label">Type</div><div class="detail-value">${esc(a.type||'\u2014')}</div></div>
-      <div class="detail-row"><div class="detail-label">Purchase price</div><div class="detail-value">${a.purchase>0?'$'+a.purchase.toFixed(2):'\u2014'}</div></div>
-      <div class="detail-row"><div class="detail-label">Supplier</div><div class="detail-value">${esc(a.supplier||'\u2014')}</div></div>
-      <div class="detail-row"><div class="detail-label">Order number</div><div class="detail-value">${esc(a.order_number||'\u2014')}</div></div>
-      <div class="detail-row" style="grid-column:1/-1"><div class="detail-label">Order date</div><div class="detail-value">${esc(a.order_date||'\u2014')}</div></div>
-      ${a.note?`<div class="detail-row" style="grid-column:1/-1"><div class="detail-label">Notes</div><div class="detail-value">${esc(a.note)}</div></div>`:''}
-    </div>
-    <div class="btn-row">
-      <button class="btn" onclick="showEditAccessory('${a.id}')">Edit</button>
-      <button class="btn btn-danger" onclick="deleteAccessory('${a.id}')">Remove</button>
-    </div>
-  </div>`;
-}
-
-function showAddAccessory(){
-  const types=[...new Set(accessories.map(a=>a.type).filter(Boolean))].sort();
-  showModal('Add accessory',`<div class="form-grid">
-    <div class="form-row form-full"><div class="form-label">Name</div><input type="text" id="f-name" placeholder="e.g. TWSBI Eco Converter"></div>
-    <div class="form-row"><div class="form-label">Type</div><input type="text" id="f-type" list="atl" placeholder="e.g. Converter"><datalist id="atl">${types.map(t=>`<option value="${esc(t)}">`).join('')}</datalist></div>
-    <div class="form-row"><div class="form-label">Maker / Brand</div><input type="text" id="f-maker"></div>
-    <div class="form-row"><div class="form-label">Purchase price</div><input type="text" id="f-purchase" placeholder="0.00"></div>
-    <div class="form-row"><div class="form-label">Status</div><select id="f-status"><option>Active</option><option>En Route</option><option>Stored</option><option>Gifted</option></select></div>
-    <div class="form-row form-full"><div class="form-label">Notes</div><textarea id="f-note" placeholder="Any observations\u2026"></textarea></div>
-    <div class="form-row form-full"><div class="form-label">Supplier</div><input type="text" id="f-supplier" placeholder="e.g. Atlas Stationers"></div>
-    <div class="form-row"><div class="form-label">Order number</div><input type="text" id="f-order-number" placeholder="e.g. 372763"></div>
-    <div class="form-row"><div class="form-label">Order date</div><input type="date" id="f-order-date"></div>
-    ${imagesField([])}
-  </div>`,()=>{
-    const name=document.getElementById('f-name').value.trim();
-    if(!name){alert('Name is required');return;}
-    accessories.push({id:uid(),name,type:document.getElementById('f-type').value.trim(),maker:document.getElementById('f-maker').value.trim(),purchase:parseFloat(document.getElementById('f-purchase').value)||0,status:document.getElementById('f-status').value,note:document.getElementById('f-note').value.trim(),supplier:document.getElementById('f-supplier').value.trim(),order_number:document.getElementById('f-order-number').value.trim(),order_date:parseOrderDate(document.getElementById('f-order-date').value)});
-    applyImages(accessories[accessories.length-1]);
-    scheduleSave();closeModal();renderAccessories();
-  });
-}
-
-function showEditAccessory(id){
-  const a=accessories.find(x=>x.id===id);
-  showModal('Edit accessory',`<div class="form-grid">
-    <div class="form-row form-full"><div class="form-label">Name</div><input type="text" id="f-name" value="${esc(a.name)}"></div>
-    <div class="form-row"><div class="form-label">Type</div><input type="text" id="f-type" value="${esc(a.type||'')}"></div>
-    <div class="form-row"><div class="form-label">Maker / Brand</div><input type="text" id="f-maker" value="${esc(a.maker||'')}"></div>
-    <div class="form-row"><div class="form-label">Purchase price</div><input type="text" id="f-purchase" value="${esc(a.purchase||0)}"></div>
-    <div class="form-row"><div class="form-label">Status</div><select id="f-status"><option${a.status==='Active'?' selected':''}>Active</option><option${a.status==='En Route'?' selected':''}>En Route</option><option${a.status==='Stored'?' selected':''}>Stored</option><option${a.status==='Gifted'?' selected':''}>Gifted</option></select></div>
-    <div class="form-row form-full"><div class="form-label">Notes</div><textarea id="f-note">${esc(a.note||'')}</textarea></div>
-    <div class="form-row form-full"><div class="form-label">Supplier</div><input type="text" id="f-supplier" value="${esc(a.supplier||'')}"></div>
-    <div class="form-row"><div class="form-label">Order number</div><input type="text" id="f-order-number" value="${esc(a.order_number||'')}"></div>
-    <div class="form-row"><div class="form-label">Order date</div><input type="date" id="f-order-date" value="${toDateInput(a.order_date)}"></div>
-    ${imagesField(a.images)}
-  </div>`,()=>{
-    a.name=document.getElementById('f-name').value.trim()||a.name;
-    a.type=document.getElementById('f-type').value.trim();
-    a.maker=document.getElementById('f-maker').value.trim();
-    a.purchase=parseFloat(document.getElementById('f-purchase').value)||0;
-    a.status=document.getElementById('f-status').value;
-    a.note=document.getElementById('f-note').value.trim();
-    a.supplier=document.getElementById('f-supplier').value.trim();
-    a.order_number=document.getElementById('f-order-number').value.trim();
-    a.order_date=parseOrderDate(document.getElementById('f-order-date').value);
-    applyImages(a);
-    scheduleSave();closeModal();accDetail?renderAccessoryDetail():renderAccessories();
-  });
-}
-
-function deleteAccessory(id){if(!confirm('Remove this accessory?'))return;accessories=accessories.filter(a=>a.id!==id);accDetail=null;scheduleSave();renderAccessories();}
-
-// ── PAIRING ──────────────────────────────────────────────────────────────────
 let pairingState = null;
 
 function getLastUsedDate(pen) {
@@ -1728,12 +1596,12 @@ function renderJournal(){
 
 function showAddJournal(){
   const penNames=pens.map(p=>p.model).sort();const inkNames=inks.map(i=>i.name).sort();
-  showModal('Add journal entry',`<div class="form-grid"><div class="form-row"><div class="form-label">Date</div><input type="date" id="f-date"></div><div class="form-row"><div class="form-label">Pen (optional)</div><select id="f-pen"><option value="">— none —</option>${penNames.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('')}</select></div><div class="form-row"><div class="form-label">Ink (optional)</div><select id="f-ink"><option value="">— none —</option>${inkNames.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('')}</select></div><div class="form-row"><div class="form-label">Accessory (optional)</div><input type="text" id="f-accessory"></div><div class="form-row form-full"><div class="form-label">Note</div><textarea id="f-note" placeholder="Your observations\u2026"></textarea></div></div>`,()=>{const note=document.getElementById('f-note').value.trim();if(!note){alert('Note is required');return;}const dv=document.getElementById('f-date').value;let dateStr='';if(dv){const[y,mo,da]=dv.split('-');dateStr=`${parseInt(mo)}/${parseInt(da)}/${y}`;}journal.push({id:uid(),date:dateStr,pen:document.getElementById('f-pen').value,ink:document.getElementById('f-ink').value,accessory:document.getElementById('f-accessory').value,note});scheduleSave();closeModal();renderJournal();});
+  showModal('Add journal entry',`<div class="form-grid"><div class="form-row"><div class="form-label">Date</div><input type="date" id="f-date"></div><div class="form-row"><div class="form-label">Pen (optional)</div><select id="f-pen"><option value="">— none —</option>${penNames.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('')}</select></div><div class="form-row"><div class="form-label">Ink (optional)</div><select id="f-ink"><option value="">— none —</option>${inkNames.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('')}</select></div><div class="form-row form-full"><div class="form-label">Note</div><textarea id="f-note" placeholder="Your observations\u2026"></textarea></div></div>`,()=>{const note=document.getElementById('f-note').value.trim();if(!note){alert('Note is required');return;}const dv=document.getElementById('f-date').value;let dateStr='';if(dv){const[y,mo,da]=dv.split('-');dateStr=`${parseInt(mo)}/${parseInt(da)}/${y}`;}journal.push({id:uid(),date:dateStr,pen:document.getElementById('f-pen').value,ink:document.getElementById('f-ink').value,accessory:'',note});scheduleSave();closeModal();renderJournal();});
 }
 
 function showEditJournal(id){
   const j=journal.find(x=>x.id===id);const penNames=pens.map(p=>p.model).sort();const inkNames=inks.map(i=>i.name).sort();
-  showModal('Edit journal entry',`<div class="form-grid"><div class="form-row"><div class="form-label">Date</div><input type="date" id="f-date" ${j.date?`value="${j.date.replace(/(\d+)\/(\d+)\/(\d+)/,(_,m,d,y)=>y+'-'+m.padStart(2,'0')+'-'+d.padStart(2,'0'))}"`:''} ></div><div class="form-row"><div class="form-label">Pen</div><select id="f-pen"><option value="">— none —</option>${penNames.map(n=>`<option value="${esc(n)}"${j.pen===n?' selected':''}>${esc(n)}</option>`).join('')}</select></div><div class="form-row"><div class="form-label">Ink</div><select id="f-ink"><option value="">— none —</option>${inkNames.map(n=>`<option value="${esc(n)}"${j.ink===n?' selected':''}>${esc(n)}</option>`).join('')}</select></div><div class="form-row"><div class="form-label">Accessory</div><input type="text" id="f-accessory" value="${esc(j.accessory)}"></div><div class="form-row form-full"><div class="form-label">Note</div><textarea id="f-note">${esc(j.note)}</textarea></div></div>`,()=>{const note=document.getElementById('f-note').value.trim();if(!note){alert('Note is required');return;}const dv=document.getElementById('f-date').value;let dateStr='';if(dv){const[y,mo,da]=dv.split('-');dateStr=`${parseInt(mo)}/${parseInt(da)}/${y}`;}j.date=dateStr;j.pen=document.getElementById('f-pen').value;j.ink=document.getElementById('f-ink').value;j.accessory=document.getElementById('f-accessory').value;j.note=note;scheduleSave();closeModal();renderJournal();});
+  showModal('Edit journal entry',`<div class="form-grid"><div class="form-row"><div class="form-label">Date</div><input type="date" id="f-date" ${j.date?`value="${j.date.replace(/(\d+)\/(\d+)\/(\d+)/,(_,m,d,y)=>y+'-'+m.padStart(2,'0')+'-'+d.padStart(2,'0'))}"`:''} ></div><div class="form-row"><div class="form-label">Pen</div><select id="f-pen"><option value="">— none —</option>${penNames.map(n=>`<option value="${esc(n)}"${j.pen===n?' selected':''}>${esc(n)}</option>`).join('')}</select></div><div class="form-row"><div class="form-label">Ink</div><select id="f-ink"><option value="">— none —</option>${inkNames.map(n=>`<option value="${esc(n)}"${j.ink===n?' selected':''}>${esc(n)}</option>`).join('')}</select></div><div class="form-row form-full"><div class="form-label">Note</div><textarea id="f-note">${esc(j.note)}</textarea></div></div>`,()=>{const note=document.getElementById('f-note').value.trim();if(!note){alert('Note is required');return;}const dv=document.getElementById('f-date').value;let dateStr='';if(dv){const[y,mo,da]=dv.split('-');dateStr=`${parseInt(mo)}/${parseInt(da)}/${y}`;}j.date=dateStr;j.pen=document.getElementById('f-pen').value;j.ink=document.getElementById('f-ink').value;j.note=note;scheduleSave();closeModal();renderJournal();});
 }
 
 function deleteJournal(id){if(!confirm('Remove this entry?'))return;journal=journal.filter(j=>j.id!==id);scheduleSave();renderJournal();}
@@ -1804,20 +1672,12 @@ function styloSections(){
       {label:'SORT BY',opts:[['name','Name'],['maker','Maker'],['color','Color'],['supplier','Supplier']],cur:inkSortBy,set:function(v){inkSortBy=v;renderInks();}}
     ];
   }
-  if(currentTab==='accessories'){
-    var types=[...new Set(accessories.map(a=>a.type).filter(Boolean))].sort();
-    return [
-      {label:'TYPE',opts:[['','All']].concat(types.map(t=>[t,t])),cur:accTypeFilter,set:function(v){accTypeFilter=v;renderAccessories();}},
-      {label:'STATUS',opts:[['','All'],['Active','Active'],['En Route','En Route'],['Stored','Stored'],['Gifted','Gifted']],cur:accStatusFilter,set:function(v){accStatusFilter=v;renderAccessories();}},
-      {label:'SORT BY',opts:[['name','Name'],['type','Type'],['maker','Maker'],['supplier','Supplier']],cur:accSortBy,set:function(v){accSortBy=v;renderAccessories();}}
-    ];
-  }
   return [];
 }
 function buildStyloSheet(){
   var secs=styloSections();
   window._styloSecs=secs;
-  var titles={pens:'Pen filters',inks:'Ink filters',accessories:'Accessory filters'};
+  var titles={pens:'Pen filters',inks:'Ink filters'};
   document.getElementById('stylo-sheet-title').textContent=titles[currentTab]||'Filters';
   document.getElementById('stylo-sheet-body').innerHTML=secs.map(function(s,si){
     return '<div class="sec"'+(s.label==='SORT BY'?' id="stylo-sort-sec"':'')+'><h5>'+s.label+'</h5><div class="opts">'+s.opts.map(function(o,oi){
@@ -1837,7 +1697,6 @@ function closeStyloSheet(){var bd=document.getElementById('stylo-backdrop');bd.h
 function clearStyloFilters(){
   if(currentTab==='pens'){penMakerFilter='';penStatusFilter='';penNibFilter='';penLocFilter='';penSearchVal='';renderPens();}
   else if(currentTab==='inks'){inkMakerFilter='';inkColorFilter='';inkStatusFilter='';inkSearchVal='';renderInks();}
-  else if(currentTab==='accessories'){accTypeFilter='';accStatusFilter='';accSearchVal='';renderAccessories();}
   buildStyloSheet();syncStyloPills();
 }
 function styloTabState(){
@@ -1850,11 +1709,6 @@ function styloTabState(){
     fcount:(inkMakerFilter?1:0)+(inkColorFilter?1:0)+(inkStatusFilter?1:0),
     sortLabel:{name:'Name',maker:'Maker',color:'Color',supplier:'Supplier'}[inkSortBy]||'Name',
     chips:[[inkMakerFilter,'Maker',function(){setInkFilter('maker','');}],[inkColorFilter,'Color',function(){setInkFilter('color','');}],[inkStatusFilter,'Status',function(){setInkFilter('status','');}]]
-  };
-  if(currentTab==='accessories')return{
-    fcount:(accTypeFilter?1:0)+(accStatusFilter?1:0),
-    sortLabel:{name:'Name',type:'Type',maker:'Maker',supplier:'Supplier'}[accSortBy]||'Name',
-    chips:[[accTypeFilter,'Type',function(){accTypeFilter='';renderAccessories();}],[accStatusFilter,'Status',function(){accStatusFilter='';renderAccessories();}]]
   };
   return{fcount:0,sortLabel:'',chips:[]};
 }
