@@ -1,0 +1,24 @@
+const assert=require('node:assert/strict');
+const {backend,device,fixture}=require('./sync-test-harness.cjs');
+(async()=>{
+ const data=fixture();data.pens=[{...data.pens[0],id:'p1',model:'Long model with apostrophe’s and extra words',maker:'Graf von Faber-Castell',nib_size:'Extra Fine',nib_type:'14K Gold',location:'Case 1'},{...data.pens[0],id:'p2',model:'Second',maker:'Example',nib_size:'Fine',nib_type:'Steel',supplier:'Atlas'}];
+ data.inks=[{id:'i1',name:'Missing properties',maker:'Maker',status:'Resting',color:'Blue',size:'15ml',shimmer:'',sheen:'No',shading:'Low'},{id:'i2',name:'Calendar',maker:'Maker',status:'Resting',color:'Sample Set',size:'Sample Set',shimmer:'',sheen:'',shading:''},{id:'i3',name:'Complete',maker:'Maker',status:'Working',color:'Red',size:'30ml',shimmer:'No',sheen:'No',shading:'Low'}];
+ const d=await device(backend(data));await d.flush();
+ assert.equal(d.run('inks.filter(inkNeedsMoreDetails).length'),1);
+ d.run("currentTab='inks';inkNeedsDetails=true;renderInks()");assert.equal(d.run('listResultCount'),1);
+ assert(d.els.get('tab-content').innerHTML.includes('Showing 1 of 3'));
+ assert(d.els.get('tab-content').innerHTML.includes('mobile-records'));
+ d.run("inkStatusFilter='Working';renderInks()");assert.equal(d.run('listResultCount'),0);assert(d.els.get('tab-content').innerHTML.includes('No inks match'));
+ d.run("clearStyloFilters();sheetMode='sort';buildStyloSheet()");
+ const labels=JSON.parse(d.run('JSON.stringify(window._styloSecs.map(s=>s.label))'));assert.deepEqual(labels,['Sort by','Direction']);
+ d.run("currentTab='pens';penSizeFilter='Extra Fine';penNibFilter='Steel';renderPens()");assert.equal(d.run('listResultCount'),0);
+ d.run("penNibFilter='14K Gold';renderPens()");assert.equal(d.run('listResultCount'),1);assert.equal(d.run('styloTabState().fcount'),2);
+ d.run("sheetMode='filters';buildStyloSheet()");const body=d.els.get('stylo-sheet-body').innerHTML;assert(body.includes('<select'));assert(!body.includes('Direction'));assert(body.includes('Nib size'));assert(body.includes('Nib material'));
+ for(const dir of [1,-1])assert.equal(d.run(`compareRecords({supplier:''},{supplier:'Atlas'},'supplier','model',${dir})`),1);
+ assert(d.run("compareRecords({nib_size:'Extra Fine'},{nib_size:'Fine'},'nib_size','model',1)")<0);
+ assert(d.run("compareRecords({nib_size:'Extra Fine'},{nib_size:'Fine'},'nib_size','model',-1)")>0);
+ assert.equal(d.run("displayLabel('14K Gold')"),'14K gold');assert.equal(d.run("displayLabel('Graf von Faber-Castell')"),'Graf von Faber-Castell');
+ d.run('clearStyloFilters();penDetail="p1";renderPenDetail()');const detail=d.els.get('tab-content').innerHTML;assert(detail.includes('Purchase details'));assert(detail.includes('record-more'));
+ assert.equal(d.run('snapshot().pens.length'),2);assert.equal(d.run('snapshot().inks.length'),3);
+ console.log('PASS: needs-details/calendar exclusion, combined filters, empty results, mobile cards, separate sort panel, nib size/material, missing-last sorting both directions, case preservation and grouped details.');
+})().catch(e=>{console.error(e);process.exit(1)});
