@@ -336,11 +336,19 @@ tr.gifted td { opacity:.45; }
 .detail-group:first-child { margin-top:0; }
 .detail-grid,.detail-row,.panel-title,.record-identity { min-width:0; overflow-wrap:anywhere; }
 .panel-title { line-height:1.3; }
+.detail-heading { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:4px; }
+.detail-identity { flex:1; min-width:0; overflow-wrap:anywhere; }
+.detail-heading > .badge { flex:none; }
 .record-more { position:relative; }
 .record-more summary { cursor:pointer; }
 .record-more > button { display:block; margin-top:8px; }
 @media(max-width:600px){
   .desktop-list { display:none; }
+  .form-row input,.form-row select,.form-row textarea { font-size:16px; }
+  .care-entry { grid-template-columns:minmax(0,1fr) auto; }
+  .care-entry > span { grid-column:1; }
+  .care-entry > .btn { grid-column:2; grid-row:1 / span 3; align-self:start; }
+  .care-entry > .care-note { grid-column:1/-1; }
   .mobile-records { display:grid; gap:12px; }
   .record-card { background:#fff; border:1px solid var(--rule); border-radius:12px; padding:16px; min-width:0; box-shadow:0 2px 8px var(--shadow); }
   .record-heading { display:flex; align-items:flex-start; gap:10px; }
@@ -1077,7 +1085,7 @@ function renderSummary(){
     '<p class="summary-note">Gifted records excluded. Ink records include '+bottles.length+' individual inks or additives and '+sets+' sample-set records. Set purchase costs are counted once as recorded. Purchase cost is the recorded purchase total. Retail value is the recorded retail subtotal, not an appraisal; missing retail prices are not estimated. An em dash indicates no positive retail amount recorded.</p>'+
     '<div class="summary-grid">'+
     '<section class="panel"><h3 class="summary-heading">Purchase cost by category</h3>'+summaryBars(rows.map(r=>[r.label,r.paid]),summaryMoney)+'</section>'+
-    '<section class="panel"><h3 class="summary-heading">Pens by nib size</h3>'+summaryBars(summaryGroups(p,'nib_size'),String)+'</section>'+
+    '<section class="panel"><h3 class="summary-heading">Pens by nib size</h3>'+summaryBars(summaryGroups(p,'nib_size').map(([label,count])=>[displayLabel(label),count]),String)+'</section>'+
     '<section class="panel"><h3 class="summary-heading">Inks by color family</h3>'+summaryBars(summaryGroups(bottles,'color'),String)+'</section>'+
     '<section class="panel"><h3 class="summary-heading">Pens by maker</h3>'+summaryBars(summaryGroups(p,'maker'),String)+'</section></div>';
 }
@@ -1172,8 +1180,8 @@ function renderPenDetail(){
   el.innerHTML=`<button class="back-btn" onclick="penDetail=null;renderPens()">\u2190 Back to pens</button>
   <div class="panel${imageBlock(p)?' has-img':''}">
     ${imageBlock(p)}
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px">
-      <div><div class="panel-title">${esc(p.model)}</div><div class="panel-sub">${esc(p.maker)}</div></div>
+    <div class="detail-heading">
+      <div class="detail-identity"><div class="panel-title">${esc(p.model)}</div><div class="panel-sub">${esc(p.maker)}</div></div>
       <span class="badge b-${p.status==='En Route'?'enroute':p.status.toLowerCase()}">${esc(displayLabel(p.status))}</span>
     </div>
     <div class="detail-grid"><h3 class="detail-group">Item details</h3>
@@ -1277,8 +1285,8 @@ function renderInkDetail(){
   document.getElementById('tab-content').innerHTML=`<button class="back-btn" onclick="inkDetail=null;renderInks()">\u2190 Back to inks</button>
   <div class="panel${imageBlock(i)?' has-img':''}">
     ${imageBlock(i)}
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px">
-      <div><div class="panel-title">${esc(i.name)}</div><div class="panel-sub">${esc(i.maker)}</div></div>
+    <div class="detail-heading">
+      <div class="detail-identity"><div class="panel-title">${esc(i.name)}</div><div class="panel-sub">${esc(i.maker)}</div></div>
       <span class="badge b-${i.status==='En Route'?'enroute':(i.status||'resting').toLowerCase()}">${esc(displayLabel(i.status))}</span>
     </div>
     <div class="detail-grid"><h3 class="detail-group">Item details</h3>
