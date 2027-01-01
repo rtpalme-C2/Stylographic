@@ -27,9 +27,9 @@ Beau stopped tracking accessories. The active collection and summary totals cove
 
 - Use Title Case for navigation, headings, buttons, labels, badges and filter/sort controls. Preserve proper names, model names and acronyms (e.g. Graf von Faber-Castell, 14K). Apply display mappings without changing stored values.
 - Phones use compact pen/ink cards at widths up to 600px; larger screens retain tables. The inventory checklist remains a dedicated table.
-- Filters and Sort are separate panels. Nib size and nib material are distinct filters. Sort supports both directions and keeps missing values last. Maker and location use native dropdowns for long lists.
-- The shared inkNeedsMoreDetails predicate excludes calendar/sample sets and Gifted records. Keep Summary and the Needs details filter consistent.
-- Label purchase amounts Purchase cost and retail amounts Retail value. Preserve stored prices; whole-dollar formatting is display only.
+- Filters and Sort are separate panels. Nib Size and Nib Material are distinct filters. Sort supports both directions and keeps missing values last. Maker and location use native dropdowns for long lists.
+- The shared inkNeedsMoreDetails predicate excludes calendar/sample sets and Gifted records. Keep Summary and the Needs Details filter consistent.
+- Label purchase amounts Purchase Cost and retail amounts Retail Value. Preserve stored prices; whole-dollar formatting is display only.
 - Collection totals remain collection-wide and are labeled accordingly; Showing X of Y describes the filtered list.
 
 ## Quality repairs — January 1, 2027
@@ -53,3 +53,6 @@ This documentation update does not change app code, data, schemas or existing sy
 
 ## Ink color cues
 Use muted family circles beneath status at the upper right of ink cards and details. Keep family text; use outlined Clear, muted Sample set segments and a neutral unknown cue. Table cues remain next to color-family text. Read APP_FAMILY_STANDARD.md before shared layout changes.
+
+## Title Case Implementation
+Interface labels, headings, filter panels, actions, badges and care-type display use Title Case. Keep instructions and full sentences in sentence case. Preserve proper names and saved enum values: for example, display Fill Only while saving the existing `Fill only` care type. Do not use blanket case conversion on record names, notes, suppliers, locations or historical data.

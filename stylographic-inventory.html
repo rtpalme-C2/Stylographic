@@ -397,7 +397,7 @@ tr.gifted td { opacity:.45; }
 <div class="sync-bar">
   <div class="sync-status">
     <div class="sync-dot" id="sync-dot"></div>
-    <span id="sync-label" role="status" aria-live="polite">Not connected</span>
+    <span id="sync-label" role="status" aria-live="polite">Not Connected</span>
   </div>
   <div class="sync-actions">
     <button class="btn-sync" id="sync-now" onclick="syncFromGitHub()">Sync Now</button>
@@ -415,9 +415,9 @@ tr.gifted td { opacity:.45; }
   <div class="sync-dialog-head"><h2 id="sync-tools-title">Sync &amp; Backup</h2><button class="sync-dialog-close" onclick="document.getElementById('sync-tools').close()" aria-label="Close sync and backup">&times;</button></div>
   <div class="sync-dialog-body">
     <div class="sync-dialog-status" id="sync-detail" role="status">Not connected to GitHub</div>
-    <label class="sync-tool" for="restore-file"><strong>Restore a backup file</strong><span>Validate and preview a saved Stylo JSON backup.</span></label><input id="restore-file" type="file" accept="application/json,.json" onchange="reviewBackupFile(this.files[0]);this.value=''" style="max-width:100%;margin-bottom:12px">
-  <button class="sync-tool" id="btn-conflicts" hidden onclick="openSyncConflicts()"><strong>Review conflicting changes</strong><span>Choose which value to keep for each difference.</span></button>
-    <button class="sync-tool" onclick="exportLocalBackup()"><strong>Download backup</strong><span>Save this device’s inventory as a file.</span></button>
+    <label class="sync-tool" for="restore-file"><strong>Restore a Backup File</strong><span>Validate and preview a saved Stylo JSON backup.</span></label><input id="restore-file" type="file" accept="application/json,.json" onchange="reviewBackupFile(this.files[0]);this.value=''" style="max-width:100%;margin-bottom:12px">
+  <button class="sync-tool" id="btn-conflicts" hidden onclick="openSyncConflicts()"><strong>Review Conflicting Changes</strong><span>Choose which value to keep for each difference.</span></button>
+    <button class="sync-tool" onclick="exportLocalBackup()"><strong>Download Backup</strong><span>Save this device’s inventory as a file.</span></button>
     <button class="sync-tool" id="btn-reset" onclick="resetLocalData()"><strong>Back Up &amp; Reload from GitHub</strong><span>Recover a stale or conflicting local copy in two steps.</span></button>
     <button class="sync-tool connection" id="btn-disconnect" style="display:none" onclick="disconnectGitHub()"><strong>Disconnect GitHub</strong><span>Remove this device’s connection. Keep its local inventory.</span></button>
   </div>
@@ -571,7 +571,7 @@ function disconnectGitHub() {
 
 function setSyncStatus(state, label) {
   const dot = document.getElementById('sync-dot');
-  const short = state==='connected' ? (label.startsWith('Saved')?'Saved':'Synced') : state==='saving' ? 'Syncing…' : state==='pending' ? 'Updates pending' : state==='offline' ? 'Offline · saved here' : state==='error' ? 'Needs attention' : 'Not connected';
+  const short = state==='connected' ? (label.startsWith('Saved')?'Saved':'Synced') : state==='saving' ? 'Syncing…' : state==='pending' ? 'Updates Pending' : state==='offline' ? 'Offline · Saved Here' : state==='error' ? 'Needs Attention' : 'Not Connected';
   document.getElementById('sync-label').textContent = short;
   document.getElementById('sync-label').title = label;
   document.getElementById('sync-detail').textContent = label;
@@ -740,7 +740,7 @@ function mergeInventory(base,local,remote){
 function reviewSyncProblem(){if(conflictPlan)openSyncConflicts();else openSyncTools();}
 function conflictValue(value){
   if(value===undefined)return 'Removed';
-  if(value===null||value==='')return 'Not set';
+  if(value===null||value==='')return 'Not Set';
   if(typeof value==='object')return JSON.stringify(value,null,2);
   return String(value);
 }
@@ -752,7 +752,7 @@ function openSyncConflicts(){
     const localList=conflictPlan.local[c.path[0]],remoteList=conflictPlan.remote.data[c.path[0]];
     const record=(Array.isArray(localList)?localList.find(x=>x.id===c.path[1]):null)||(Array.isArray(remoteList)?remoteList.find(x=>x.id===c.path[1]):null);
     const name=record?.model||record?.name||c.path[0]||'Inventory';
-    const field=c.path.length>2?(c.path.includes('care')?'Care log · ':'')+c.path.at(-1).replaceAll('_',' '):'Entire record';
+    const field=c.path.length>2?(c.path.includes('care')?'Care Log · ':'')+c.path.at(-1).replaceAll('_',' '):'Entire Record';
     return `<div class="recovery-step"><h3>${esc(name)} · ${esc(field)}</h3><p style="white-space:pre-wrap;overflow-wrap:anywhere">This device: ${esc(conflictValue(c.mine))}</p><p style="white-space:pre-wrap;overflow-wrap:anywhere">GitHub: ${esc(conflictValue(c.theirs))}</p><label for="sync-choice-${i}">Keep</label><select id="sync-choice-${i}" style="width:100%;min-height:44px;margin-top:6px"><option value="">Choose a Version…</option><option value="mine">This Device’s Value</option><option value="theirs">GitHub’s Value</option></select></div>`;
   }).join('');
   document.getElementById('sync-conflicts').showModal();
@@ -1065,7 +1065,7 @@ function inventoryHistory(){
 }
 function lastInventoryLabel(){
   const entry=inventoryHistory()[0];
-  if(!entry)return 'Not recorded';
+  if(!entry)return 'Not Recorded';
   const date=new Date(entry.date);
   return Number.isNaN(date.getTime())?entry.date:date.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
 }
@@ -1090,7 +1090,7 @@ function renderSummary(){
   const limited=bottles.filter(x=>x.limited).length;
   const incomplete=i.filter(inkNeedsMoreDetails).length;
   const count=rows.reduce((n,r)=>n+r.count,0);
-  const metrics=[['Purchase Cost',summaryMoney(total)],['Retail Value',summaryMoney(retailTotal)],['Pens Currently Inked',working+' / '+p.length],['Limited-Edition Inks',limited],['Inks Needing Details',incomplete],['Last pen inventory',lastInventoryLabel()]];
+  const metrics=[['Purchase Cost',summaryMoney(total)],['Retail Value',summaryMoney(retailTotal)],['Pens Currently Inked',working+' / '+p.length],['Limited-Edition Inks',limited],['Inks Needing Details',incomplete],['Last Pen Inventory',lastInventoryLabel()]];
   document.getElementById('tab-content').innerHTML=
     '<h2 class="summary-heading">Collection Overview</h2><p class="summary-intro">Your pens and inks at a glance, calculated from the current collection.</p>'+
     '<div class="metrics summary-metrics">'+metrics.map(([label,value])=>'<div class="metric"><div class="metric-label">'+esc(label)+'</div><div class="metric-value">'+esc(String(value))+'</div></div>').join('')+'</div>'+
@@ -1120,7 +1120,7 @@ function renderPenCases(){
     '<h2 class="summary-heading">Inventory by Case</h2><p class="summary-intro">Check each pen as you locate it. All non-gifted pens are included, independently of the regular list filters. Working pens may be outside their assigned case.</p>'+
     '<div class="metrics"><div class="metric"><div class="metric-label">Expected Pens</div><div class="metric-value">'+all.length+'</div></div><div class="metric"><div class="metric-label">Confirmed</div><div class="metric-value">'+checked+'</div></div><div class="metric"><div class="metric-label">Remaining</div><div class="metric-value">'+(all.length-checked)+'</div></div><div class="metric"><div class="metric-label">Locations</div><div class="metric-value">'+groups.size+'</div></div></div>'+
     '<p class="summary-note">Last completed inventory: <strong>'+esc(lastInventoryLabel())+'</strong></p>'+
-    '<div class="controls"><button class="ubtn" onclick="penCaseView=false;renderPens()">List View</button><button class="ubtn" '+(all.length>0&&checked===all.length?'':'disabled')+' onclick="completePenInventory()">Complete inventory</button><button class="ubtn" onclick="if(confirm(\'Clear all inventory checkmarks?\')){caseAuditChecked.clear();renderPenCases();}">Reset Checklist</button></div>'+
+    '<div class="controls"><button class="ubtn" onclick="penCaseView=false;renderPens()">List View</button><button class="ubtn" '+(all.length>0&&checked===all.length?'':'disabled')+' onclick="completePenInventory()">Complete Inventory</button><button class="ubtn" onclick="if(confirm(\'Clear all inventory checkmarks?\')){caseAuditChecked.clear();renderPenCases();}">Reset Checklist</button></div>'+
     '<p class="summary-note">Checkmarks are temporary. When all pens are confirmed, select Complete inventory to save the date and count permanently in the journal.</p>'+
     order.map(location=>{const items=groups.get(location).slice().sort((a,b)=>(a.maker||'').localeCompare(b.maker||'')||(a.model||'').localeCompare(b.model||''));const n=items.filter(p=>caseAuditChecked.has(p.id)).length;return '<section class="case-section"><div class="case-heading"><h3>'+esc(location)+'</h3><span>'+n+' / '+items.length+' confirmed</span></div><div class="table-wrap"><table class="case-table"><thead><tr><th scope="col">Found</th><th scope="col">Pen</th><th scope="col">Maker</th><th scope="col">Nib</th><th scope="col">Status</th><th scope="col">Ink</th></tr></thead><tbody>'+items.map(row).join('')+'</tbody></table></div></section>';}).join('');
 }
@@ -1139,19 +1139,19 @@ function compareRecords(a,b,key,tie,direction){
 function resultsNote(count,total){return '<p class="results-note" role="status">Showing '+count+' of '+total+'</p>';}
 function inkFamilyLabel(value){
   const palette={Black:'#555b59',Blue:'#748c9c',Brown:'#927c69',Clear:'clear',Gray:'#929996',Green:'#83927b',Orange:'#bd9678',Pink:'#bd999f',Purple:'#96869f',Red:'#ae7f7c',Teal:'#72948f',Yellow:'#b9aa73','Sample Set':'set'};
-  const label=displayLabel(value)||'Not recorded',key=Object.keys(palette).find(k=>k.toLowerCase()===String(value||'').trim().toLowerCase()),color=palette[key];
+  const label=displayLabel(value)||'Not Recorded',key=Object.keys(palette).find(k=>k.toLowerCase()===String(value||'').trim().toLowerCase()),color=palette[key];
   const style=color&&color!=='clear'&&color!=='set'?' style="background:'+color+'"':'';
   const kind=color==='clear'?' is-clear':color==='set'?' is-set':!color?' is-unknown':'';
   return '<span class="ink-family"><span class="ink-family-dot'+kind+'"'+style+' aria-hidden="true"></span><span>'+esc(label)+'</span></span>';
 }
-function inkCornerColor(value){return '<span class="ink-corner-color" role="img" aria-label="'+esc('Color family: '+(displayLabel(value)||'Not recorded'))+'" title="'+esc(displayLabel(value)||'Not recorded')+'">'+inkFamilyLabel(value)+'</span>';}
-function cardField(label,value){return '<div><dt>'+esc(label)+'</dt><dd>'+esc(displayLabel(value)||'Not recorded')+'</dd></div>';}
+function inkCornerColor(value){return '<span class="ink-corner-color" role="img" aria-label="'+esc('Color family: '+(displayLabel(value)||'Not Recorded'))+'" title="'+esc(displayLabel(value)||'Not Recorded')+'">'+inkFamilyLabel(value)+'</span>';}
+function cardField(label,value){return '<div><dt>'+esc(label)+'</dt><dd>'+esc(displayLabel(value)||'Not Recorded')+'</dd></div>';}
 function cardOpen(kind,id){return esc('open'+kind+'('+JSON.stringify(id)+')');}
 function mobilePenCards(data){return '<div class="mobile-records">'+(data.length?data.map(p=>{
   const img=Array.isArray(p.images)&&p.images[0];
-  return '<article class="record-card"><div class="record-heading">'+(img?'<img class="record-thumb" src="'+esc(img)+'" alt="" loading="lazy">':'')+'<div class="record-identity"><h3><button class="record-link" onclick="'+cardOpen('Pen',p.id)+'">'+esc(p.model)+'</button></h3><p>'+esc(p.maker)+'</p></div><span class="badge">'+esc(displayLabel(p.status))+'</span></div><dl class="record-fields">'+cardField('Nib Size',p.nib_size)+cardField('Nib Material',p.nib_type)+cardField(p.status==='Working'?'Current ink':'Last recorded ink',currentInkForPen(p))+cardField('Location',p.location)+'</dl></article>';
+  return '<article class="record-card"><div class="record-heading">'+(img?'<img class="record-thumb" src="'+esc(img)+'" alt="" loading="lazy">':'')+'<div class="record-identity"><h3><button class="record-link" onclick="'+cardOpen('Pen',p.id)+'">'+esc(p.model)+'</button></h3><p>'+esc(p.maker)+'</p></div><span class="badge">'+esc(displayLabel(p.status))+'</span></div><dl class="record-fields">'+cardField('Nib Size',p.nib_size)+cardField('Nib Material',p.nib_type)+cardField(p.status==='Working'?'Current Ink':'Last Recorded Ink',currentInkForPen(p))+cardField('Location',p.location)+'</dl></article>';
 }).join(''):'<p class="empty">No pens match. Change your search or clear filters.</p>')+'</div>';}
-function mobileInkCards(data){return '<div class="mobile-records">'+(data.length?data.map(i=>'<article class="record-card"><div class="record-heading"><div class="record-identity"><h3><button class="record-link" onclick="'+cardOpen('Ink',i.id)+'">'+esc(i.name)+'</button></h3><p>'+esc(i.maker)+'</p></div><div class="ink-status-color"><span class="badge">'+esc(displayLabel(i.status))+'</span>'+inkCornerColor(i.color)+'</div></div><dl class="record-fields">'+'<div><dt>Color family</dt><dd>'+esc(displayLabel(i.color)||'Not recorded')+'</dd></div>'+cardField('Size',i.size)+cardField('Shimmer',i.shimmer)+cardField('Sheen',i.sheen)+cardField('Shading',i.shading)+'</dl></article>').join(''):'<p class="empty">No inks match. Change your search or clear filters.</p>')+'</div>';}
+function mobileInkCards(data){return '<div class="mobile-records">'+(data.length?data.map(i=>'<article class="record-card"><div class="record-heading"><div class="record-identity"><h3><button class="record-link" onclick="'+cardOpen('Ink',i.id)+'">'+esc(i.name)+'</button></h3><p>'+esc(i.maker)+'</p></div><div class="ink-status-color"><span class="badge">'+esc(displayLabel(i.status))+'</span>'+inkCornerColor(i.color)+'</div></div><dl class="record-fields">'+'<div><dt>Color Family</dt><dd>'+esc(displayLabel(i.color)||'Not Recorded')+'</dd></div>'+cardField('Size',i.size)+cardField('Shimmer',i.shimmer)+cardField('Sheen',i.sheen)+cardField('Shading',i.shading)+'</dl></article>').join(''):'<p class="empty">No inks match. Change your search or clear filters.</p>')+'</div>';}
 function renderPens(){
   if(penCaseView){renderPenCases();return;}
   const el=document.getElementById('tab-content');
@@ -1169,7 +1169,7 @@ function renderPens(){
   const ap=activePens();const working=ap.filter(p=>p.status==='Working').length;const tv=ap.reduce((s,p)=>s+(p.purchase||0),0);const gifted=pens.filter(p=>p.status==='Gifted').length;
   listResultCount=data.length;
   el.innerHTML=`
-  <p class="collection-scope">Collection totals</p><div class="metrics">
+  <p class="collection-scope">Collection Totals</p><div class="metrics">
     <div class="metric"><div class="metric-label">In Collection</div><div class="metric-value">${ap.length}</div></div>
     <div class="metric"><div class="metric-label">Currently Inked</div><div class="metric-value">${working}</div></div>
     <div class="metric"><div class="metric-label">Gifted</div><div class="metric-value">${gifted}</div></div>
@@ -1201,7 +1201,7 @@ function renderPenDetail(){
   const inkNames=inks.map(i=>i.name).sort();
   const el=document.getElementById('tab-content');
   captureCareDraft();
-  el.innerHTML=`<button class="back-btn" onclick="penDetail=null;renderPens()">\u2190 Back to pens</button>
+  el.innerHTML=`<button class="back-btn" onclick="penDetail=null;renderPens()">\u2190 Back to Pens</button>
   <div class="panel${imageBlock(p)?' has-img':''}">
     ${imageBlock(p)}
     <div class="detail-heading">
@@ -1213,7 +1213,7 @@ function renderPenDetail(){
       <div class="detail-row"><div class="detail-label">Nib Material</div><div class="detail-value">${esc(displayLabel(p.nib_type))}</div></div>
       <div class="detail-row"><div class="detail-label">Special Edition</div><div class="detail-value">${p.special?'Yes':'No'}</div></div>
       <div class="detail-row"><div class="detail-label">Location</div><div class="detail-value">${esc(p.location||'\u2014')}</div></div>
-      <div class="detail-row"><div class="detail-label">${p.status==='Gifted'?'Gifted to':p.status==='Working'?'Current ink':'Last recorded ink'}</div><div class="detail-value">${p.status==='Gifted'?esc(p.gifted_to||'\u2014'):(currentInkForPen(p)?esc(currentInkForPen(p)):'\u2014')}</div></div>
+      <div class="detail-row"><div class="detail-label">${p.status==='Gifted'?'Gifted To':p.status==='Working'?'Current Ink':'Last Recorded Ink'}</div><div class="detail-value">${p.status==='Gifted'?esc(p.gifted_to||'\u2014'):(currentInkForPen(p)?esc(currentInkForPen(p)):'\u2014')}</div></div>
       <h3 class="detail-group">Purchase Details</h3><div class="detail-row"><div class="detail-label">Retail Value</div><div class="detail-value">${p.retail>0?'$'+Math.round(p.retail).toLocaleString('en-US'):'\u2014'}</div></div>
       <div class="detail-row"><div class="detail-label">Purchase Cost</div><div class="detail-value">${p.purchase>0?'$'+Math.round(p.purchase).toLocaleString('en-US'):'\u2014'}</div></div>
       <div class="detail-row"><div class="detail-label">Supplier</div><div class="detail-value">${esc(p.supplier||'\u2014')}</div></div>
@@ -1221,24 +1221,24 @@ function renderPenDetail(){
       <div class="detail-row" style="grid-column:1/-1"><div class="detail-label">Order Date</div><div class="detail-value">${esc(p.order_date||'\u2014')}</div></div>
     </div>
     <div class="btn-row">
-      ${p.status!=='Gifted'&&p.status!=='En Route'?`<button class="btn btn-primary" onclick="${esc('cycleStatus('+JSON.stringify(p.id)+')')}">${p.status==='Working'?'Mark resting':'Mark working'}</button>`:''}
+      ${p.status!=='Gifted'&&p.status!=='En Route'?`<button class="btn btn-primary" onclick="${esc('cycleStatus('+JSON.stringify(p.id)+')')}">${p.status==='Working'?'Mark Resting':'Mark Working'}</button>`:''}
       <button class="btn" onclick="${esc('showEditPen('+JSON.stringify(p.id)+')')}">Edit</button>
-      ${p.status!=='Gifted'?`<button class="btn" onclick="${esc('markGifted('+JSON.stringify(p.id)+')')}">Mark as gifted</button>`:''}
+      ${p.status!=='Gifted'?`<button class="btn" onclick="${esc('markGifted('+JSON.stringify(p.id)+')')}">Mark as Gifted</button>`:''}
       <details class="record-more"><summary class="btn">More</summary><button class="btn btn-danger" onclick="${esc('deletePen('+JSON.stringify(p.id)+')')}">Remove</button></details>
     </div>
   </div>
   <div class="panel">
-    <div class="section-title">Care log</div>
-    <div id="care-list">${p.care.length===0?'<div class="empty">No care entries yet</div>':orderedCare(p).slice().reverse().map(c=>`<div class="care-entry"><span class="care-date">${esc(c.date)}</span><span>${esc(c.type)}</span><span style="color:var(--text-faint)">${esc(c.ink||'\u2014')}</span><button class="btn btn-danger" style="font-size:.6rem;padding:2px 7px" onclick="${esc('deleteCare('+JSON.stringify(p.id)+','+JSON.stringify(c.id)+')')}">\u00d7</button>${c.note?`<span class="care-note">${esc(c.note)}</span>`:''}</div>`).join('')}</div>
+    <div class="section-title">Care Log</div>
+    <div id="care-list">${p.care.length===0?'<div class="empty">No care entries yet</div>':orderedCare(p).slice().reverse().map(c=>`<div class="care-entry"><span class="care-date">${esc(c.date)}</span><span>${esc(c.type==='Fill only'?'Fill Only':c.type)}</span><span style="color:var(--text-faint)">${esc(c.ink||'\u2014')}</span><button class="btn btn-danger" style="font-size:.6rem;padding:2px 7px" onclick="${esc('deleteCare('+JSON.stringify(p.id)+','+JSON.stringify(c.id)+')')}">\u00d7</button>${c.note?`<span class="care-note">${esc(c.note)}</span>`:''}</div>`).join('')}</div>
     <div style="margin-top:18px;border-top:1px solid var(--rule);padding-top:16px">
-      <div class="section-title">Add care entry</div>
+      <div class="section-title">Add Care Entry</div>
       <div class="form-grid three" style="margin-bottom:10px">
         <div class="form-row"><div class="form-label">Date</div><input type="date" id="care-date"></div>
-        <div class="form-row"><div class="form-label">Type</div><select id="care-type"><option>Received</option><option>Fill only</option><option>Empty, Clean</option><option>Empty, Clean, Fill</option><option>Repair</option></select></div>
+        <div class="form-row"><div class="form-label">Type</div><select id="care-type"><option>Received</option><option value="Fill only">Fill Only</option><option>Empty, Clean</option><option>Empty, Clean, Fill</option><option>Repair</option></select></div>
         <div class="form-row"><div class="form-label">Ink Used</div><select id="care-ink"><option value="">— None —</option>${inks.filter(i=>i.color!=='Sample Set'&&i.size!=='Sample Set'&&i.status!=='En Route').map(i=>`<option value="${esc(i.id)}">${esc(inkChoiceLabel(i))}</option>`).join('')}</select></div>
       </div>
       <div class="form-row" style="margin-bottom:12px"><div class="form-label">Note (Optional)</div><input type="text" id="care-note" placeholder="Any notes\u2026"></div>
-      <button class="btn btn-primary" onclick="${esc('addCare('+JSON.stringify(p.id)+')')}">Add entry</button><button class="btn" onclick="discardCareDraft()">Discard Draft</button>
+      <button class="btn btn-primary" onclick="${esc('addCare('+JSON.stringify(p.id)+')')}">Add Entry</button><button class="btn" onclick="discardCareDraft()">Discard Draft</button>
     </div>
   </div>`;
   restoreCareDraft(p.id);
@@ -1280,7 +1280,7 @@ function validateBackup(data){
 async function reviewBackupFile(file){
   try{if(!file)return;if(file.size>10000000)throw Error('Backup exceeds the 10 MB limit.');const data=validateBackup(JSON.parse(await file.text()));if(pendingSave||localDirty||syncConflict||careDraftPending()||pairingState)throw Error('Finish your pending work and sync before restoring a backup.');if(!baseData||!baseSHA||!configOk())throw Error('Connect and load the saved GitHub collection before restoring.');if(nextPendingCopy())throw Error('Pending work from another tab must sync before restoring.');
     restorePlan={data,current:JSON.stringify(snapshot()),exported:false};document.getElementById('sync-tools').close();
-    showModal('Restore backup','<p>Review this replacement before continuing. Normal conflict and record-loss protections still apply.</p><table><thead><tr><th>Records</th><th>Current</th><th>Backup</th></tr></thead><tbody>'+DATA_LISTS.map(k=>'<tr><td>'+esc(k==='accessories'?'Archived accessories':displayLabel(k[0].toUpperCase()+k.slice(1)))+'</td><td>'+snapshot()[k].length+'</td><td>'+data[k].length+'</td></tr>').join('')+'</tbody></table><p class="summary-note">This replaces this device’s inventory, then syncs it through the normal review process. It never replaces connection keys.</p><button class="btn" onclick="backupBeforeRestore()">Download Current Backup</button><label class="recovery-check"><input type="checkbox" id="restore-confirm">I saved the current backup and want to restore the selected file.</label>',commitBackupRestore);
+    showModal('Restore Backup','<p>Review this replacement before continuing. Normal conflict and record-loss protections still apply.</p><table><thead><tr><th>Records</th><th>Current</th><th>Backup</th></tr></thead><tbody>'+DATA_LISTS.map(k=>'<tr><td>'+esc(k==='accessories'?'Archived Accessories':displayLabel(k[0].toUpperCase()+k.slice(1)))+'</td><td>'+snapshot()[k].length+'</td><td>'+data[k].length+'</td></tr>').join('')+'</tbody></table><p class="summary-note">This replaces this device’s inventory, then syncs it through the normal review process. It never replaces connection keys.</p><button class="btn" onclick="backupBeforeRestore()">Download Current Backup</button><label class="recovery-check"><input type="checkbox" id="restore-confirm">I saved the current backup and want to restore the selected file.</label>',commitBackupRestore);
   }catch(e){alert(e.message);}
 }
 function backupBeforeRestore(){if(restorePlan)restorePlan.exported=exportLocalBackup();}
@@ -1315,7 +1315,7 @@ function showAddPen(){
 function showEditPen(id){
   const p=pens.find(x=>x.id===id);
   const locs=[...new Set(pens.map(x=>x.location).filter(Boolean))].sort();
-  showModal('Edit Pen',`<div class="form-grid"><div class="form-row form-full"><div class="form-label">Model Name</div><input type="text" id="f-model" value="${esc(p.model)}"></div><div class="form-row"><div class="form-label">Maker</div><input type="text" id="f-maker" value="${esc(p.maker)}"></div><div class="form-row"><div class="form-label">Nib Size</div><select id="f-nib-size">${optsKeep(['Ultra Extra Fine','Extra Fine','Fine','Medium','Broad','Stub'],p.nib_size).map(s=>`<option value="${esc(s)}"${p.nib_size===s?' selected':''}>${esc(displayLabel(s))}</option>`).join('')}</select></div><div class="form-row"><div class="form-label">Nib Material</div><select id="f-nib-type">${optsKeep(['Steel','14K Gold','18K Gold','21K Gold'],p.nib_type).map(s=>`<option value="${esc(s)}"${p.nib_type===s?' selected':''}>${esc(displayLabel(s))}</option>`).join('')}</select></div><div class="form-row"><div class="form-label">Retail Value</div><input type="text" id="f-retail" value="${p.retail??''}"></div><div class="form-row"><div class="form-label">Purchase Cost</div><input type="text" id="f-purchase" value="${p.purchase??''}"></div><div class="form-row"><div class="form-label">Special Edition</div><select id="f-special"><option value="false"${!p.special?' selected':''}>No</option><option value="true"${p.special?' selected':''}>Yes</option></select></div><div class="form-row"><div class="form-label">Status</div><select id="f-status"><option${p.status==='Resting'?' selected':''}>Resting</option><option value="En Route"${p.status==='En Route'?' selected':''}>En route</option><option${p.status==='Working'?' selected':''}>Working</option><option${p.status==='Gifted'?' selected':''}>Gifted</option></select></div><div class="form-row"><div class="form-label">Location</div><input type="text" id="f-location" list="locl-edit" value="${esc(p.location||'')}"><datalist id="locl-edit">${locs.map(l=>`<option value="${esc(l)}">`).join('')}</datalist></div>${p.status==='Gifted'?`<div class="form-row form-full"><div class="form-label">Gifted to</div><input type="text" id="f-gifted-to" value="${esc(p.gifted_to||'')}"></div>`:''}<div class="form-row form-full"><div class="form-label">Supplier</div><input type="text" id="f-supplier" value="${esc(p.supplier||'')}"></div><div class="form-row"><div class="form-label">Order Number</div><input type="text" id="f-order-number" value="${esc(p.order_number||'')}"></div><div class="form-row"><div class="form-label">Order Date</div><input type="date" id="f-order-date" value="${toDateInput(p.order_date)}"></div>${imagesField(p.images)}</div>`,()=>{if(!validMoneyFields())return;p.model=document.getElementById('f-model').value.trim()||p.model;p.maker=document.getElementById('f-maker').value.trim()||p.maker;p.nib_size=document.getElementById('f-nib-size').value;p.nib_type=document.getElementById('f-nib-type').value;p.special=document.getElementById('f-special').value==='true';{const rv=document.getElementById('f-retail').value.trim();p.retail=rv===''?null:parseMoney(rv);}p.purchase=parseMoney(document.getElementById('f-purchase').value);p.status=document.getElementById('f-status').value;const floc=document.getElementById('f-location');if(floc)p.location=floc.value.trim();const gt=document.getElementById('f-gifted-to');if(gt)p.gifted_to=gt.value;const fs=document.getElementById('f-supplier');if(fs)p.supplier=fs.value.trim();const fon=document.getElementById('f-order-number');if(fon)p.order_number=fon.value.trim();const fod=document.getElementById('f-order-date');if(fod)p.order_date=parseOrderDate(fod.value);applyImages(p);reconcileInkStatuses();scheduleSave();closeModal();renderPenDetail();});
+  showModal('Edit Pen',`<div class="form-grid"><div class="form-row form-full"><div class="form-label">Model Name</div><input type="text" id="f-model" value="${esc(p.model)}"></div><div class="form-row"><div class="form-label">Maker</div><input type="text" id="f-maker" value="${esc(p.maker)}"></div><div class="form-row"><div class="form-label">Nib Size</div><select id="f-nib-size">${optsKeep(['Ultra Extra Fine','Extra Fine','Fine','Medium','Broad','Stub'],p.nib_size).map(s=>`<option value="${esc(s)}"${p.nib_size===s?' selected':''}>${esc(displayLabel(s))}</option>`).join('')}</select></div><div class="form-row"><div class="form-label">Nib Material</div><select id="f-nib-type">${optsKeep(['Steel','14K Gold','18K Gold','21K Gold'],p.nib_type).map(s=>`<option value="${esc(s)}"${p.nib_type===s?' selected':''}>${esc(displayLabel(s))}</option>`).join('')}</select></div><div class="form-row"><div class="form-label">Retail Value</div><input type="text" id="f-retail" value="${p.retail??''}"></div><div class="form-row"><div class="form-label">Purchase Cost</div><input type="text" id="f-purchase" value="${p.purchase??''}"></div><div class="form-row"><div class="form-label">Special Edition</div><select id="f-special"><option value="false"${!p.special?' selected':''}>No</option><option value="true"${p.special?' selected':''}>Yes</option></select></div><div class="form-row"><div class="form-label">Status</div><select id="f-status"><option${p.status==='Resting'?' selected':''}>Resting</option><option value="En Route"${p.status==='En Route'?' selected':''}>En Route</option><option${p.status==='Working'?' selected':''}>Working</option><option${p.status==='Gifted'?' selected':''}>Gifted</option></select></div><div class="form-row"><div class="form-label">Location</div><input type="text" id="f-location" list="locl-edit" value="${esc(p.location||'')}"><datalist id="locl-edit">${locs.map(l=>`<option value="${esc(l)}">`).join('')}</datalist></div>${p.status==='Gifted'?`<div class="form-row form-full"><div class="form-label">Gifted To</div><input type="text" id="f-gifted-to" value="${esc(p.gifted_to||'')}"></div>`:''}<div class="form-row form-full"><div class="form-label">Supplier</div><input type="text" id="f-supplier" value="${esc(p.supplier||'')}"></div><div class="form-row"><div class="form-label">Order Number</div><input type="text" id="f-order-number" value="${esc(p.order_number||'')}"></div><div class="form-row"><div class="form-label">Order Date</div><input type="date" id="f-order-date" value="${toDateInput(p.order_date)}"></div>${imagesField(p.images)}</div>`,()=>{if(!validMoneyFields())return;p.model=document.getElementById('f-model').value.trim()||p.model;p.maker=document.getElementById('f-maker').value.trim()||p.maker;p.nib_size=document.getElementById('f-nib-size').value;p.nib_type=document.getElementById('f-nib-type').value;p.special=document.getElementById('f-special').value==='true';{const rv=document.getElementById('f-retail').value.trim();p.retail=rv===''?null:parseMoney(rv);}p.purchase=parseMoney(document.getElementById('f-purchase').value);p.status=document.getElementById('f-status').value;const floc=document.getElementById('f-location');if(floc)p.location=floc.value.trim();const gt=document.getElementById('f-gifted-to');if(gt)p.gifted_to=gt.value;const fs=document.getElementById('f-supplier');if(fs)p.supplier=fs.value.trim();const fon=document.getElementById('f-order-number');if(fon)p.order_number=fon.value.trim();const fod=document.getElementById('f-order-date');if(fod)p.order_date=parseOrderDate(fod.value);applyImages(p);reconcileInkStatuses();scheduleSave();closeModal();renderPenDetail();});
 }
 
 function renderInks(){
@@ -1332,7 +1332,7 @@ function renderInks(){
   const working=inks.filter(i=>i.status==='Working').length;const tv=inks.reduce((s,i)=>s+(i.purchase||0),0);
   listResultCount=data.length;
   el.innerHTML=`
-  <p class="collection-scope">Collection totals</p><div class="metrics">
+  <p class="collection-scope">Collection Totals</p><div class="metrics">
     <div class="metric"><div class="metric-label">Total Inks</div><div class="metric-value">${inks.length}</div></div>
     <div class="metric"><div class="metric-label">Currently Inked</div><div class="metric-value">${working}</div></div>
     <div class="metric"><div class="metric-label">Limited Editions</div><div class="metric-value">${inks.filter(i=>i.limited).length}</div></div>
@@ -1360,7 +1360,7 @@ function renderInks(){
 function openInk(id){inkDetail=id;renderInkDetail();}
 function renderInkDetail(){
   const i=inks.find(x=>x.id===inkDetail);if(!i){inkDetail=null;renderInks();return;}
-  document.getElementById('tab-content').innerHTML=`<button class="back-btn" onclick="inkDetail=null;renderInks()">\u2190 Back to inks</button>
+  document.getElementById('tab-content').innerHTML=`<button class="back-btn" onclick="inkDetail=null;renderInks()">\u2190 Back to Inks</button>
   <div class="panel${imageBlock(i)?' has-img':''}">
     ${imageBlock(i)}
     <div class="detail-heading">
@@ -1368,7 +1368,7 @@ function renderInkDetail(){
       <div class="ink-status-color"><span class="badge b-${i.status==='En Route'?'enroute':(i.status||'resting').toLowerCase()}">${esc(displayLabel(i.status))}</span>${inkCornerColor(i.color)}</div>
     </div>
     <div class="detail-grid"><h3 class="detail-group">Item Details</h3>
-      <div class="detail-row"><div class="detail-label">Color Family</div><div class="detail-value">${esc(displayLabel(i.color)||'Not recorded')}</div></div>
+      <div class="detail-row"><div class="detail-label">Color Family</div><div class="detail-value">${esc(displayLabel(i.color)||'Not Recorded')}</div></div>
       <div class="detail-row"><div class="detail-label">Size</div><div class="detail-value">${esc(i.size)}</div></div>
       <div class="detail-row form-full" style="grid-column:1/-1"><div class="detail-label">Currently Inked In</div><div class="detail-value">${(()=>{const penList=pens.filter(p=>p.status==='Working'&&penUsesInk(p,i)).map(p=>p.model);return penList.length?penList.map(m=>esc(m)).join(', '):'\u2014';})()}</div></div>
       <div class="detail-row"><div class="detail-label">Shimmer</div><div class="detail-value"><span class="badge ${i.shimmer==='Yes'?'b-yes':'b-no'}">${esc(i.shimmer||'\u2014')}</span></div></div>
@@ -1382,7 +1382,7 @@ function renderInkDetail(){
       <div class="detail-row" style="grid-column:1/-1"><div class="detail-label">Order Date</div><div class="detail-value">${esc(i.order_date||'\u2014')}</div></div>
     </div>
     <div class="btn-row">
-      <button class="btn btn-primary" onclick="${esc('chooseInkStatus('+JSON.stringify(i.id)+')')}">Change status</button>
+      <button class="btn btn-primary" onclick="${esc('chooseInkStatus('+JSON.stringify(i.id)+')')}">Change Status</button>
       <button class="btn" onclick="${esc('showEditInk('+JSON.stringify(i.id)+')')}">Edit</button>
       <details class="record-more"><summary class="btn">More</summary><button class="btn btn-danger" onclick="${esc('deleteInk('+JSON.stringify(i.id)+')')}">Remove</button></details>
     </div>
@@ -1390,7 +1390,7 @@ function renderInkDetail(){
 }
 
 function toggleInkStatus(id){chooseInkStatus(id);}
-function chooseInkStatus(id){const i=inks.find(x=>x.id===id);showModal('Change ink status','<div class="form-row"><label for="f-status">Availability</label><select id="f-status">'+['Resting','En Route','Working'].map(v=>'<option value="'+v+'"'+(v===i.status?' selected':'')+'>'+displayLabel(v)+'</option>').join('')+'</select></div><p class="summary-note">Working means currently used in a pen. Care entries keep this information up to date.</p>',()=>{i.status=document.getElementById('f-status').value;scheduleSave();closeModal();renderInkDetail();});}
+function chooseInkStatus(id){const i=inks.find(x=>x.id===id);showModal('Change Ink Status','<div class="form-row"><label for="f-status">Availability</label><select id="f-status">'+['Resting','En Route','Working'].map(v=>'<option value="'+v+'"'+(v===i.status?' selected':'')+'>'+displayLabel(v)+'</option>').join('')+'</select></div><p class="summary-note">Working means currently used in a pen. Care entries keep this information up to date.</p>',()=>{i.status=document.getElementById('f-status').value;scheduleSave();closeModal();renderInkDetail();});}
 function deleteInk(id){if(!confirm('Remove this ink?'))return;inks=inks.filter(i=>i.id!==id);inkDetail=null;scheduleSave();renderInks();}
 
 function showAddInk(){
@@ -1598,9 +1598,9 @@ function renderPairing() {
     pairingState = null;
     el.innerHTML = `
     <div class="panel" style="max-width:560px;margin:0 auto">
-      <div class="panel-title" style="margin-bottom:4px">Monthly rotation</div>
+      <div class="panel-title" style="margin-bottom:4px">Monthly Rotation</div>
       <div class="panel-sub" style="margin-bottom:22px">Set your preferences and the AI will suggest pen &amp; ink pairings from your collection.</div>
-      ${!getAnthropicKey() ? `<div style="background:var(--warn-bg);border:1px solid var(--brass);border-radius:4px;padding:12px 14px;margin-bottom:16px;font-size:.78rem;color:var(--warn-text);line-height:1.6"><strong style="display:block;margin-bottom:4px;font-weight:500">Anthropic API key required</strong>Enter your API key to enable AI suggestions. Stored only in this browser.<div style="margin-top:8px"><input type="password" id="p-apikey-input" placeholder="sk-ant-\u2026" style="width:100%;font-family:'Plus Jakarta Sans',sans-serif;font-size:.78rem;padding:6px 10px;border:1px solid var(--brass);border-radius:8px;background:white;outline:none;margin-bottom:6px"><button class="btn btn-primary" style="width:100%" onclick="const v=document.getElementById('p-apikey-input').value.trim();if(v){localStorage.setItem(LS_ANTHROPIC,v);renderPairing();}">Save API Key</button></div></div>` : ''}
+      ${!getAnthropicKey() ? `<div style="background:var(--warn-bg);border:1px solid var(--brass);border-radius:4px;padding:12px 14px;margin-bottom:16px;font-size:.78rem;color:var(--warn-text);line-height:1.6"><strong style="display:block;margin-bottom:4px;font-weight:500">Anthropic API Key Required</strong>Enter your API key to enable AI suggestions. Stored only in this browser.<div style="margin-top:8px"><input type="password" id="p-apikey-input" placeholder="sk-ant-\u2026" style="width:100%;font-family:'Plus Jakarta Sans',sans-serif;font-size:.78rem;padding:6px 10px;border:1px solid var(--brass);border-radius:8px;background:white;outline:none;margin-bottom:6px"><button class="btn btn-primary" style="width:100%" onclick="const v=document.getElementById('p-apikey-input').value.trim();if(v){localStorage.setItem(LS_ANTHROPIC,v);renderPairing();}">Save API Key</button></div></div>` : ''}
       <div class="form-grid" style="margin-bottom:18px">
         <div class="form-row">
           <div class="form-label">Pens to Rotate</div>
@@ -1653,7 +1653,7 @@ function renderPairing() {
           confirmed: [], rejected: [], current: null, loading: false, error: null
         };
         getPairingSuggestion();
-      ">Start pairing</button>
+      ">Start Pairing</button>
     </div>`;
     return;
   }
@@ -1664,7 +1664,7 @@ function renderPairing() {
   if (s.confirmed.length >= s.target && !s.current) {
     el.innerHTML = `
     <div class="panel" style="max-width:600px;margin:0 auto">
-      <div class="panel-title" style="margin-bottom:4px">Your rotation</div>
+      <div class="panel-title" style="margin-bottom:4px">Your Rotation</div>
       <div class="panel-sub" style="margin-bottom:20px">${s.confirmed.length} pairings selected. Confirm to ink them all and update your collection.</div>
       ${s.confirmed.map((c,i) => `
       <div style="padding:14px 0;border-bottom:1px solid var(--cream-dark)">
@@ -1692,7 +1692,7 @@ function renderPairing() {
     </div>
     ${s.confirmed.length > 0 ? `
     <div class="panel" style="margin-bottom:14px;padding:14px 18px">
-      <div class="section-title" style="margin-bottom:10px">Confirmed so far</div>
+      <div class="section-title" style="margin-bottom:10px">Confirmed So Far</div>
       ${s.confirmed.map(c => `<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--cream-dark);font-size:.79rem"><span style="font-weight:500">${esc(c.pen.model)}</span><span style="color:var(--brass)">${esc(c.ink.name)}</span></div>`).join('')}
     </div>` : ''}
     <div class="panel">
@@ -1714,7 +1714,7 @@ function renderPairing() {
         </div>
         <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;padding:12px 14px;background:var(--cream);border-radius:12px;border:1px solid var(--rule)">
           <div style="flex:1">
-            <div style="font-size:.6rem;text-transform:none;letter-spacing:.1em;color:var(--text-faint);margin-bottom:3px">Suggested ink</div>
+            <div style="font-size:.6rem;text-transform:none;letter-spacing:.1em;color:var(--text-faint);margin-bottom:3px">Suggested Ink</div>
             <div style="font-size:1rem;font-weight:400;color:var(--ink)">${esc(s.current.ink.name)}</div>
             <div style="font-size:.72rem;color:var(--text-dim);margin-top:1px">${esc(s.current.ink.maker)} &middot; ${esc(s.current.ink.color)}${s.current.ink.sheen && s.current.ink.sheen !== 'No' ? ' &middot; Sheen: '+esc(s.current.ink.sheen) : ''}${s.current.ink.shading && s.current.ink.shading !== 'No' ? ' &middot; Shading: '+esc(s.current.ink.shading) : ''}</div>
           </div>
@@ -1737,19 +1737,19 @@ function renderJournal(){
   const keepFocus=!!searchEl&&document.activeElement===searchEl;
   const caret=keepFocus?searchEl.selectionStart:0;
   const data=journal.filter(j=>!sv||[j.pen,j.ink,j.accessory,j.note].join(' ').toLowerCase().includes(sv.toLowerCase())).slice().sort((a,b)=>{if(!a.date&&!b.date)return 0;if(!a.date)return 1;if(!b.date)return -1;return new Date(b.date)-new Date(a.date);});
-  el.innerHTML=`<div class="controls" style="margin-bottom:18px"><div class="search-wrap"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><input id="j-search" placeholder="Search journal\u2026" value="${esc(sv)}" oninput="renderJournal()"></div><button class="btn-add" onclick="showAddJournal()">+ Add entry</button></div>
-  <div class="panel">${data.length===0?'<div class="empty">No journal entries yet</div>':data.map(j=>`<div class="journal-entry">${j.date?`<div class="journal-date">${esc(j.date)}</div>`:''}<div class="journal-meta">${[j.pen&&`Pen: ${j.pen}`,j.ink&&`Ink: ${j.ink}`,j.accessory&&`Accessory: ${j.accessory}`].filter(Boolean).map(esc).join(' \u00b7 ')||'General note'}</div><div class="journal-note">${esc(j.note)}</div><div class="btn-row" style="margin-top:10px"><button class="btn" style="font-size:.62rem;padding:4px 11px" onclick="${esc('showEditJournal('+JSON.stringify(j.id)+')')}">Edit</button><button class="btn btn-danger" style="font-size:.62rem;padding:4px 11px" onclick="${esc('deleteJournal('+JSON.stringify(j.id)+')')}">Remove</button></div></div>`).join('')}</div>`;
+  el.innerHTML=`<div class="controls" style="margin-bottom:18px"><div class="search-wrap"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><input id="j-search" placeholder="Search journal\u2026" value="${esc(sv)}" oninput="renderJournal()"></div><button class="btn-add" onclick="showAddJournal()">+ Add Entry</button></div>
+  <div class="panel">${data.length===0?'<div class="empty">No journal entries yet</div>':data.map(j=>`<div class="journal-entry">${j.date?`<div class="journal-date">${esc(j.date)}</div>`:''}<div class="journal-meta">${[j.pen&&`Pen: ${j.pen}`,j.ink&&`Ink: ${j.ink}`,j.accessory&&`Accessory: ${j.accessory}`].filter(Boolean).map(esc).join(' \u00b7 ')||'General Note'}</div><div class="journal-note">${esc(j.note)}</div><div class="btn-row" style="margin-top:10px"><button class="btn" style="font-size:.62rem;padding:4px 11px" onclick="${esc('showEditJournal('+JSON.stringify(j.id)+')')}">Edit</button><button class="btn btn-danger" style="font-size:.62rem;padding:4px 11px" onclick="${esc('deleteJournal('+JSON.stringify(j.id)+')')}">Remove</button></div></div>`).join('')}</div>`;
   if(keepFocus){const input=document.getElementById('j-search');input.focus();input.setSelectionRange(caret,caret);}
 }
 
 function showAddJournal(){
   const penNames=pens.map(p=>p.model).sort();const inkNames=inks.map(i=>i.name).sort();
-  showModal('Add journal entry',`<div class="form-grid"><div class="form-row"><div class="form-label">Date</div><input type="date" id="f-date"></div><div class="form-row"><div class="form-label">Pen (Optional)</div><select id="f-pen"><option value="">— None —</option>${journalOptions(pens,'model')}</select></div><div class="form-row"><div class="form-label">Ink (Optional)</div><select id="f-ink"><option value="">— None —</option>${journalOptions(inks,'name')}</select></div><div class="form-row form-full"><div class="form-label">Note</div><textarea id="f-note" placeholder="Your observations\u2026"></textarea></div></div>`,()=>{const note=document.getElementById('f-note').value.trim();if(!note){alert('Note is required');return;}const dv=document.getElementById('f-date').value;let dateStr='';if(dv){const[y,mo,da]=dv.split('-');dateStr=`${parseInt(mo)}/${parseInt(da)}/${y}`;}const entry={id:uid(),date:dateStr,accessory:'',note};applyJournalSelections(entry);journal.push(entry);scheduleSave();closeModal();renderJournal();});
+  showModal('Add Journal Entry',`<div class="form-grid"><div class="form-row"><div class="form-label">Date</div><input type="date" id="f-date"></div><div class="form-row"><div class="form-label">Pen (Optional)</div><select id="f-pen"><option value="">— None —</option>${journalOptions(pens,'model')}</select></div><div class="form-row"><div class="form-label">Ink (Optional)</div><select id="f-ink"><option value="">— None —</option>${journalOptions(inks,'name')}</select></div><div class="form-row form-full"><div class="form-label">Note</div><textarea id="f-note" placeholder="Your observations\u2026"></textarea></div></div>`,()=>{const note=document.getElementById('f-note').value.trim();if(!note){alert('Note is required');return;}const dv=document.getElementById('f-date').value;let dateStr='';if(dv){const[y,mo,da]=dv.split('-');dateStr=`${parseInt(mo)}/${parseInt(da)}/${y}`;}const entry={id:uid(),date:dateStr,accessory:'',note};applyJournalSelections(entry);journal.push(entry);scheduleSave();closeModal();renderJournal();});
 }
 
 function showEditJournal(id){
   const j=journal.find(x=>x.id===id);const penNames=pens.map(p=>p.model).sort();const inkNames=inks.map(i=>i.name).sort();
-  showModal('Edit journal entry',`<div class="form-grid"><div class="form-row"><div class="form-label">Date</div><input type="date" id="f-date" ${j.date?`value="${j.date.replace(/(\d+)\/(\d+)\/(\d+)/,(_,m,d,y)=>y+'-'+m.padStart(2,'0')+'-'+d.padStart(2,'0'))}"`:''} ></div><div class="form-row"><div class="form-label">Pen</div><select id="f-pen"><option value="">— None —</option>${journalOptions(pens,'model',j.pen,j.pen_id)}</select></div><div class="form-row"><div class="form-label">Ink</div><select id="f-ink"><option value="">— None —</option>${journalOptions(inks,'name',j.ink,j.ink_id)}</select></div><div class="form-row form-full"><div class="form-label">Note</div><textarea id="f-note">${esc(j.note)}</textarea></div></div>`,()=>{const note=document.getElementById('f-note').value.trim();if(!note){alert('Note is required');return;}const dv=document.getElementById('f-date').value;let dateStr='';if(dv){const[y,mo,da]=dv.split('-');dateStr=`${parseInt(mo)}/${parseInt(da)}/${y}`;}j.date=dateStr;applyJournalSelections(j);j.note=note;scheduleSave();closeModal();renderJournal();});
+  showModal('Edit Journal Entry',`<div class="form-grid"><div class="form-row"><div class="form-label">Date</div><input type="date" id="f-date" ${j.date?`value="${j.date.replace(/(\d+)\/(\d+)\/(\d+)/,(_,m,d,y)=>y+'-'+m.padStart(2,'0')+'-'+d.padStart(2,'0'))}"`:''} ></div><div class="form-row"><div class="form-label">Pen</div><select id="f-pen"><option value="">— None —</option>${journalOptions(pens,'model',j.pen,j.pen_id)}</select></div><div class="form-row"><div class="form-label">Ink</div><select id="f-ink"><option value="">— None —</option>${journalOptions(inks,'name',j.ink,j.ink_id)}</select></div><div class="form-row form-full"><div class="form-label">Note</div><textarea id="f-note">${esc(j.note)}</textarea></div></div>`,()=>{const note=document.getElementById('f-note').value.trim();if(!note){alert('Note is required');return;}const dv=document.getElementById('f-date').value;let dateStr='';if(dv){const[y,mo,da]=dv.split('-');dateStr=`${parseInt(mo)}/${parseInt(da)}/${y}`;}j.date=dateStr;applyJournalSelections(j);j.note=note;scheduleSave();closeModal();renderJournal();});
 }
 
 function deleteJournal(id){if(!confirm('Remove this entry?'))return;journal=journal.filter(j=>j.id!==id);scheduleSave();renderJournal();}
@@ -1822,7 +1822,7 @@ function styloSections(){
       {label:'Maker',opts:[['','All']].concat(makers.map(m=>[m,m])),cur:inkMakerFilter,set:function(v){setInkFilter('maker',v);}},
       {label:'Color Family',opts:[['','All']].concat(colors.map(c=>[c,c])),cur:inkColorFilter,set:function(v){setInkFilter('color',v);}},
       {label:'Status',opts:[['','All'],['Working','Working'],['En Route','En Route'],['Resting','Resting']],cur:inkStatusFilter,set:function(v){setInkFilter('status',v);}},
-      {label:'Details',opts:[['','All'],['needed','Needs details']],cur:inkNeedsDetails?'needed':'',set:function(v){inkNeedsDetails=!!v;renderInks();}},
+      {label:'Details',opts:[['','All'],['needed','Needs Details']],cur:inkNeedsDetails?'needed':'',set:function(v){inkNeedsDetails=!!v;renderInks();}},
       {label:'Sort By',opts:[['name','Name'],['maker','Maker'],['color','Color'],['supplier','Supplier']],cur:inkSortBy,set:function(v){inkSortBy=v;renderInks();}}
     ];
   }
@@ -1832,7 +1832,7 @@ function buildStyloSheet(){
   var secs=styloSections().filter(s=>sheetMode==='sort'?s.label==='Sort By':s.label!=='Sort By');
   if(sheetMode==='sort')secs.push({label:'Direction',opts:[['1','Ascending'],['-1','Descending']],cur:String(currentTab==='pens'?penSortDir:inkSortDir),set:function(v){if(currentTab==='pens'){penSortDir=Number(v);renderPens();}else{inkSortDir=Number(v);renderInks();}}});
   window._styloSecs=secs;
-  document.getElementById('stylo-sheet-title').textContent=sheetMode==='sort'?'Sort By':currentTab==='pens'?'Pen filters':'Ink filters';
+  document.getElementById('stylo-sheet-title').textContent=sheetMode==='sort'?'Sort By':currentTab==='pens'?'Pen Filters':'Ink Filters';
   document.getElementById('stylo-clear').hidden=sheetMode==='sort';
   document.getElementById('stylo-sheet-body').innerHTML=secs.map(function(section,si){
     if(['Maker','Location'].includes(section.label))return '<div class="sec"><label class="sheet-label" for="sheet-select-'+si+'">'+esc(section.label)+'</label><select id="sheet-select-'+si+'" onchange="styloChipClick('+si+',this.selectedIndex)">'+section.opts.map(o=>'<option value="'+esc(o[0])+'"'+(o[0]===section.cur?' selected':'')+'>'+esc(o[1])+'</option>').join('')+'</select></div>';
@@ -1862,7 +1862,7 @@ function styloTabState(){
   if(currentTab==='inks')return{
     fcount:(inkMakerFilter?1:0)+(inkColorFilter?1:0)+(inkStatusFilter?1:0)+(inkNeedsDetails?1:0),
     sortLabel:{name:'Name',maker:'Maker',color:'Color',supplier:'Supplier'}[inkSortBy]||'Name',
-    chips:[[inkNeedsDetails?'Needs details':'','Details',function(){inkNeedsDetails=false;renderInks();}],[inkMakerFilter,'Maker',function(){setInkFilter('maker','');}],[inkColorFilter,'Color',function(){setInkFilter('color','');}],[inkStatusFilter,'Status',function(){setInkFilter('status','');}]]
+    chips:[[inkNeedsDetails?'Needs Details':'','Details',function(){inkNeedsDetails=false;renderInks();}],[inkMakerFilter,'Maker',function(){setInkFilter('maker','');}],[inkColorFilter,'Color',function(){setInkFilter('color','');}],[inkStatusFilter,'Status',function(){setInkFilter('status','');}]]
   };
   return{fcount:0,sortLabel:'',chips:[]};
 }
