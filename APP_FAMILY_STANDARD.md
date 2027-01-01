@@ -7,7 +7,7 @@ The detailed management standard and app registry live in the private life-stuff
 
 ## Look and feel
 - Plus Jakarta Sans, restrained typography, warm neutral surfaces, soft borders/shadows, brass accents and the app's own muted palette.
-- Sentence case for tabs, headings, buttons, labels, badges and filter/sort options. Preserve proper names, model names, acronyms and stored enum values. Use a display map; never migrate data merely to change capitalization.
+- Title Case for tabs, headings, buttons, labels, badges and filter/sort options. Capitalize the first and last words and all major words. Keep short articles, conjunctions and prepositions lowercase in the middle, as in **Purchase Cost by Category**. Use sentence case for instructions and full sentences. Preserve proper names, model names, acronyms and stored enum values. Use a display map; never migrate data merely to change capitalization.
 - Header: mascot/wordmark. Maintenance row: concise sync status, Sync now when connected, and More. Backup, recovery and disconnect belong under More.
 - Use readable labels, adequate contrast, visible keyboard focus and touch targets of at least 44 CSS px. Mobile form controls use at least 16 CSS px text to avoid focus zoom.
 - Do not duplicate Stylo's teal palette in other apps. Shared layout and behavior do not require identical colors.

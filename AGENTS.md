@@ -25,7 +25,7 @@ Beau stopped tracking accessories. The active collection and summary totals cove
 
 ## UI conventions — January 1, 2027
 
-- Use sentence case for navigation, headings, buttons, labels, badges and filter/sort controls. Preserve proper names, model names and acronyms (e.g. Graf von Faber-Castell, 14K). Apply display mappings without changing stored values.
+- Use Title Case for navigation, headings, buttons, labels, badges and filter/sort controls. Preserve proper names, model names and acronyms (e.g. Graf von Faber-Castell, 14K). Apply display mappings without changing stored values.
 - Phones use compact pen/ink cards at widths up to 600px; larger screens retain tables. The inventory checklist remains a dedicated table.
 - Filters and Sort are separate panels. Nib size and nib material are distinct filters. Sort supports both directions and keeps missing values last. Maker and location use native dropdowns for long lists.
 - The shared inkNeedsMoreDetails predicate excludes calendar/sample sets and Gifted records. Keep Summary and the Needs details filter consistent.
@@ -47,7 +47,7 @@ Beau stopped tracking accessories. The active collection and summary totals cove
 The approved family reference is [App family standard 2.0](https://github.com/rtpalme-C2/Stylographic/blob/main/APP_FAMILY_STANDARD.md).
 For maintenance, read DESIGN_SYSTEM.md, APP_MANAGEMENT.md and applicable app-specific guidance in the private rtpalme-C2/life-stuff-data repository through the connected GitHub account.
 
-Use sentence case, the app's muted palette, responsive controls/cards, separate Filters and Sort, clear total/result scope, and compact sync/More controls where appropriate. Preserve specialized workflows and image standards. Treat the standard as a target until this app's implementation and regression/device checks establish conformance.
+Use Title Case, the app's muted palette, responsive controls/cards, separate Filters and Sort, clear total/result scope, and compact sync/More controls where appropriate. Preserve specialized workflows and image standards. Treat the standard as a target until this app's implementation and regression/device checks establish conformance.
 
 This documentation update does not change app code, data, schemas or existing sync behavior. Never claim automatic merging, backup-file restore or completed device QA merely because the guide describes them.
 
