@@ -264,8 +264,9 @@ tr.gifted td { opacity:.45; }
 .sheet .sh-x { border:none; background:none; font-size:1.6rem; color:var(--ink-soft); cursor:pointer; line-height:1; padding:4px 8px; }
 .sheet .sec { padding:10px 20px 4px; }
 .sheet .sec h5 { font-size:.7rem; letter-spacing:.08em; color:var(--ink-soft); margin-bottom:8px; font-weight:600; }
-.sheet .opts { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
-.sheet .opt { height:44px; display:flex; align-items:center; justify-content:center; padding:0 6px; border-radius:20px; border:1.5px solid var(--np-thread); font-size:.85rem; background:#fff; cursor:pointer; font-family:inherit; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--ink); }
+.sheet .opts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+@media(max-width:480px) { .sheet .opts { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+.sheet .opt { min-width:0; min-height:44px; height:auto; display:flex; align-items:center; justify-content:center; padding:10px 12px; border-radius:20px; border:1.5px solid var(--np-thread); font-size:.85rem; line-height:1.35; background:#fff; cursor:pointer; font-family:inherit; white-space:normal; overflow-wrap:anywhere; text-align:center; color:var(--ink); }
 .sheet .opt.on { background:var(--np-main); color:#fff; border-color:var(--np-main); outline:2px solid var(--ink); outline-offset:-2px; box-shadow:3px 3px 0 var(--brass); transform:translate(-1px,-1px); }
 .sheet .sh-foot { display:flex; gap:10px; padding:16px 20px 0; }
 .sheet .clear { flex:1; height:48px; border-radius:20px; border:1.5px solid var(--np-thread); background:#fff; font-size:.92rem; font-weight:500; font-family:inherit; cursor:pointer; color:var(--ink); }
