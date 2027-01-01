@@ -1778,8 +1778,7 @@ function syncPillWidths(){
   var pills=Array.from(document.querySelectorAll('.ubar .ubtn'));
   if(!pills.length)return;
   pills.forEach(p=>{p.style.width='';});
-  var w=Math.max.apply(null,pills.map(p=>p.scrollWidth));
-  pills.forEach(p=>{p.style.width=(w+2)+'px';});
+  // CSS controls wrapping and grid spans; never copy the full-row Add width.
 }
 window.addEventListener('resize',function(){syncPillWidths();});
 
