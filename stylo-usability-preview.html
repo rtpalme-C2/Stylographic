@@ -313,7 +313,7 @@ tr.gifted td { opacity:.45; }
   .metric-value { font-size:clamp(1.3rem,6vw,2.1rem); overflow-wrap:anywhere; }
   .table-wrap table { min-width:700px; }
 }
-/* Sentence case is the UI convention. Stored names and acronyms retain their case. */
+/* Title Case is the UI convention. Stored names and acronyms retain their case. */
 .tab,.metric-label,.detail-label,.section-title,.form-label,.btn,.btn-add,.badge,.back-btn,.sheet .sec h5,.sync-bar button,th { text-transform:none; letter-spacing:normal; }
 .metric-label,.detail-label,.form-label,th,.tab { color:var(--ink-soft); }
 .metric-label,.detail-label,.form-label,.section-title,th { font-size:.75rem; }
@@ -376,6 +376,20 @@ tr.gifted td { opacity:.45; }
 .ink-corner-color .ink-family { gap:0; }
 .ink-corner-color .ink-family > span:last-child { display:none; }
 .ink-corner-color .ink-family-dot { width:18px; height:18px; flex-basis:18px; }
+
+/* Family navigation cards: Collection-inspired, in Stylo's palette. */
+.tab-bar { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; padding:20px 40px 4px; background:transparent; overflow:visible; }
+.tab-bar .tab { min-width:0; min-height:106px; margin:0; padding:14px 16px; border:0; border-radius:12px; background:var(--teal-mist,#DCE8E8); color:var(--gunmetal); display:flex; flex-direction:column; align-items:flex-start; justify-content:space-between; gap:8px; text-align:left; white-space:normal; letter-spacing:normal; transition:box-shadow .15s ease,background .15s ease; }
+.tab-label { font-size:.88rem; font-weight:500; line-height:1.3; }
+.tab-total { display:flex; flex-direction:column; gap:4px; }
+.tab-count { font-size:1.75rem; font-weight:500; line-height:1; font-variant-numeric:tabular-nums; }
+.tab-caption { font-size:.72rem; line-height:1.35; color:var(--gunmetal); }
+.tab-bar .tab.active { outline:2px solid var(--gunmetal); outline-offset:-2px; box-shadow:3px 3px 0 var(--brass); }
+.tab-bar .tab:hover { background:#CEDFDF; }
+.tab-bar .tab:focus-visible { outline:3px solid var(--gunmetal); outline-offset:3px; }
+@media(max-width:900px) { .tab-bar { gap:10px; padding:18px 24px 4px; } .tab-bar .tab { padding:12px; } }
+@media(max-width:600px) { .tab-bar { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; padding:16px 16px 4px; } .tab-bar .tab { min-height:88px; padding:12px 14px; } .tab-count { font-size:1.5rem; } .tab-bar .tab:last-child { grid-column:1/-1; min-height:62px; flex-direction:row; align-items:center; } }
+
 </style>
 </head>
 <body>
@@ -473,13 +487,13 @@ tr.gifted td { opacity:.45; }
   </div>
 </div>
 
-<div class="tab-bar">
-  <button class="tab active" onclick="showTab('summary',this)">Summary</button>
-  <button class="tab" onclick="showTab('pens',this)">Pens</button>
-  <button class="tab" onclick="showTab('inks',this)">Inks</button>
-  <button class="tab" onclick="showTab('journal',this)">Journal</button>
-  <button class="tab" onclick="showTab('pairing',this)">Pairings</button>
-</div>
+<nav class="tab-bar" aria-label="Main Sections">
+<button type="button" class="tab active" id="nav-summary" aria-controls="tab-content" aria-current="page" onclick="showTab('summary',this)"><span class="tab-label">Summary</span><span class="tab-total"><strong class="tab-count" id="nav-count-summary">0</strong><span class="tab-caption">Pens &amp; Inks</span></span></button>
+<button type="button" class="tab" id="nav-pens" aria-controls="tab-content" onclick="showTab('pens',this)"><span class="tab-label">Pens</span><span class="tab-total"><strong class="tab-count" id="nav-count-pens">0</strong><span class="tab-caption">Pen Records</span></span></button>
+<button type="button" class="tab" id="nav-inks" aria-controls="tab-content" onclick="showTab('inks',this)"><span class="tab-label">Inks</span><span class="tab-total"><strong class="tab-count" id="nav-count-inks">0</strong><span class="tab-caption">Ink Records</span></span></button>
+<button type="button" class="tab" id="nav-journal" aria-controls="tab-content" onclick="showTab('journal',this)"><span class="tab-label">Journal</span><span class="tab-total"><strong class="tab-count" id="nav-count-journal">0</strong><span class="tab-caption">Entries</span></span></button>
+<button type="button" class="tab" id="nav-pairing" aria-controls="tab-content" onclick="showTab('pairing',this)"><span class="tab-label">Pairings</span><span class="tab-total"><span class="tab-caption">Plan a Rotation</span></span></button>
+</nav>
 
 <div class="content" id="tab-content"></div>
 <div id="modal-root"></div>
@@ -607,7 +621,7 @@ function remoteContainsLocal(local,remote){
 }
 function fullInventory(a){return !!a&&DATA_LISTS.every(k=>Array.isArray(a[k])&&a[k].every(x=>x&&typeof x.id==='string'&&x.id)&&new Set(a[k].map(x=>x.id)).size===a[k].length);}
 function inventoryMetadata(d){return Object.fromEntries(Object.entries(d||{}).filter(([k])=>!DATA_LISTS.includes(k)&&k!=='_version'&&k!=='_sync'));}
-function applyInventory(d){rootMetadata=inventoryMetadata(d);pens=d.pens;inks=d.inks;accessories=d.accessories;journal=d.journal;}
+function applyInventory(d){rootMetadata=inventoryMetadata(d);pens=d.pens;inks=d.inks;accessories=d.accessories;journal=d.journal;updateNavigation();}
 function persistLocal(){
   if(dataLocked)return false;
   try{
@@ -949,6 +963,7 @@ async function syncFromGitHub(options={}){
 }
 function saveToGitHub(){return syncFromGitHub();}
 function scheduleSave(){
+  updateNavigation();
   if(dataLocked){lockedNotice('data file is from a newer app version');return;}
   localDirty=true;const saved=persistLocal();
   if(!configOk()){if(saved)setSyncStatus('error','Changes saved locally — connect GitHub to sync');return;}
@@ -1046,8 +1061,18 @@ function imgFail(el){
   if(left.length<=1){const strip=blk.querySelector('.img-thumbs');if(strip)strip.remove();}
   if(el===main){const nxt=left[0];if(nxt){main.src=nxt.src;nxt.classList.add('on');}else{const pn=blk.closest('.panel');blk.remove();if(pn)pn.classList.remove('has-img');}}
 }
-function showTab(tab,el){if(tab==='accessories')tab='summary';currentTab=tab;penDetail=null;inkDetail=null;accDetail=null;pairingState=null;document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));if(el)el.classList.add('active');render();}
-function render(){if(currentTab==='summary')renderSummary();else if(currentTab==='pens')penDetail?renderPenDetail():renderPens();else if(currentTab==='inks')inkDetail?renderInkDetail():renderInks();else if(currentTab==='pairing')renderPairing();else renderJournal();}
+function navigationCounts(){return {summary:activePens().length+inks.filter(i=>i.status!=='Gifted').length,pens:pens.length,inks:inks.length,journal:journal.length};}
+function updateNavigation(){
+  const counts=navigationCounts();
+  for(const tab of ['summary','pens','inks','journal','pairing']){
+    const button=document.getElementById('nav-'+tab);if(!button)continue;
+    if(tab===currentTab){button.classList.add('active');button.setAttribute('aria-current','page');}else{button.classList.remove('active');button.removeAttribute('aria-current');}
+    const count=document.getElementById('nav-count-'+tab);if(tab!=='pairing'&&count)count.textContent=String(counts[tab]);
+  }
+  const summary=document.getElementById('nav-summary');if(summary)summary.title='Pens and inks, excluding gifted records. Includes sample-set records; archived accessories are excluded.';
+}
+function showTab(tab,el){if(tab==='accessories')tab='summary';currentTab=tab;penDetail=null;inkDetail=null;accDetail=null;pairingState=null;render();}
+function render(){updateNavigation();if(currentTab==='summary')renderSummary();else if(currentTab==='pens')penDetail?renderPenDetail():renderPens();else if(currentTab==='inks')inkDetail?renderInkDetail():renderInks();else if(currentTab==='pairing')renderPairing();else renderJournal();}
 function activePens(){return pens.filter(p=>p.status!=='Gifted');}
 
 
