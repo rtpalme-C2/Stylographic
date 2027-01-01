@@ -67,7 +67,7 @@ header h1 em { font-style:italic; font-weight:200; color:var(--brass-light); }
 .sync-dot.error     { background:var(--err); }
 @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.35} }
 .sync-actions { display:flex; gap:8px; }
-.btn-sync { font-family:'Plus Jakarta Sans',sans-serif; font-size:.63rem; font-weight:500; letter-spacing:.1em; text-transform:uppercase; padding:4px 14px; border-radius:20px; border:1px solid rgba(184,150,90,.35); background:transparent; color:var(--brass-light); cursor:pointer; transition:all .18s; }
+.btn-sync { font-family:'Plus Jakarta Sans',sans-serif; font-size:.63rem; font-weight:500; letter-spacing:.1em; text-transform:none; padding:4px 14px; border-radius:20px; border:1px solid rgba(184,150,90,.35); background:transparent; color:var(--brass-light); cursor:pointer; transition:all .18s; }
 .btn-sync:hover { border-color:var(--brass); color:var(--brass); }
 .btn-sync.primary { background:var(--brass); border-color:var(--brass); color:var(--gunmetal); font-weight:500; }
 .btn-sync.primary:hover { background:var(--brass-light); }
@@ -120,18 +120,18 @@ header h1 em { font-style:italic; font-weight:200; color:var(--brass-light); }
 .pat-modal p { font-size:.79rem; color:var(--text-mid); line-height:1.6; margin-bottom:1rem; }
 .pat-modal p code { background:var(--warn-code); padding:1px 5px; border-radius:4px; font-family:monospace; font-size:.75rem; }
 .pat-modal strong { font-weight:500; }
-.pat-field label { display:block; font-size:.63rem; text-transform:uppercase; letter-spacing:.12em; color:var(--text-dim); margin-bottom:.3rem; }
+.pat-field label { display:block; font-size:.63rem; text-transform:none; letter-spacing:.12em; color:var(--text-dim); margin-bottom:.3rem; }
 .pat-field input { width:100%; padding:8px 12px; border:1px solid var(--cream-dark); border-radius:8px; font-family:'Plus Jakarta Sans',sans-serif; font-size:.82rem; color:var(--ink); background:white; outline:none; transition:border-color .18s; margin-bottom:1rem; }
 .pat-field input:focus { border-color:var(--brass); }
 .pat-actions { display:flex; gap:.75rem; }
-.btn-pat-cancel { flex:1; padding:8px; border:1px solid var(--cream-dark); border-radius:8px; background:white; font-family:'Plus Jakarta Sans',sans-serif; font-size:.74rem; letter-spacing:.08em; text-transform:uppercase; cursor:pointer; color:var(--text-dim); transition:all .15s; }
+.btn-pat-cancel { flex:1; padding:8px; border:1px solid var(--cream-dark); border-radius:8px; background:white; font-family:'Plus Jakarta Sans',sans-serif; font-size:.74rem; letter-spacing:.08em; text-transform:none; cursor:pointer; color:var(--text-dim); transition:all .15s; }
 .btn-pat-cancel:hover { border-color:var(--brass); color:var(--gunmetal); }
-.btn-pat-save { flex:2; padding:8px; border:none; border-radius:8px; background:var(--gunmetal); color:var(--brass-light); font-family:'Plus Jakarta Sans',sans-serif; font-size:.74rem; font-weight:500; letter-spacing:.08em; text-transform:uppercase; cursor:pointer; transition:background .15s; }
+.btn-pat-save { flex:2; padding:8px; border:none; border-radius:8px; background:var(--gunmetal); color:var(--brass-light); font-family:'Plus Jakarta Sans',sans-serif; font-size:.74rem; font-weight:500; letter-spacing:.08em; text-transform:none; cursor:pointer; transition:background .15s; }
 .btn-pat-save:hover { background:var(--teal); }
 
 .tab-bar { display:flex; gap:2px; padding:0 40px 1px; background:linear-gradient(var(--rule),var(--rule)) bottom/100% 1px no-repeat white; overflow-x:auto; scrollbar-width:none; }
 .tab-bar::-webkit-scrollbar { display:none; }
-.tab { font-family:'Plus Jakarta Sans',sans-serif; font-size:.68rem; font-weight:500; letter-spacing:.1em; text-transform:uppercase; padding:14px 18px; cursor:pointer; border:none; background:none; color:var(--text-faint); border-bottom:2px solid transparent; margin-bottom:-1px; transition:all .18s; flex-shrink:0; white-space:nowrap; }
+.tab { font-family:'Plus Jakarta Sans',sans-serif; font-size:.68rem; font-weight:500; letter-spacing:.1em; text-transform:none; padding:14px 18px; cursor:pointer; border:none; background:none; color:var(--text-faint); border-bottom:2px solid transparent; margin-bottom:-1px; transition:all .18s; flex-shrink:0; white-space:nowrap; }
 .tab:hover { color:var(--brass); }
 .tab.active { color:var(--gunmetal); border-bottom-color:var(--brass); }
 
@@ -139,7 +139,7 @@ header h1 em { font-style:italic; font-weight:200; color:var(--brass-light); }
 
 .metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin-bottom:22px; }
 .metric { background:white; border:1px solid var(--rule); border-radius:12px; padding:14px 18px; box-shadow:0 2px 8px var(--shadow); }
-.metric-label { font-size:.6rem; text-transform:uppercase; letter-spacing:.1em; color:var(--text-faint); margin-bottom:5px; }
+.metric-label { font-size:.6rem; text-transform:none; letter-spacing:.1em; color:var(--text-faint); margin-bottom:5px; }
 .metric-value { font-family:'Plus Jakarta Sans',sans-serif; font-size:2.1rem; font-weight:400; color:var(--gunmetal); line-height:1; }
 
 .controls { display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap; align-items:center; padding:12px 16px; background:white; border:1px solid var(--rule); border-radius:12px; box-shadow:0 2px 8px var(--shadow); }
@@ -152,19 +152,19 @@ header h1 em { font-style:italic; font-weight:200; color:var(--brass-light); }
 
 
 
-.btn-add { font-family:'Plus Jakarta Sans',sans-serif; font-size:.67rem; font-weight:500; letter-spacing:.1em; text-transform:uppercase; padding:6px 17px; border-radius:20px; border:none; background:var(--gunmetal); color:var(--brass-light); cursor:pointer; transition:all .18s; white-space:nowrap; }
+.btn-add { font-family:'Plus Jakarta Sans',sans-serif; font-size:.67rem; font-weight:500; letter-spacing:.1em; text-transform:none; padding:6px 17px; border-radius:20px; border:none; background:var(--gunmetal); color:var(--brass-light); cursor:pointer; transition:all .18s; white-space:nowrap; }
 .btn-add:hover { background:var(--teal); }
 
 .table-wrap { background:white; border:1px solid var(--rule); border-radius:12px; overflow-x:auto; box-shadow:0 2px 8px var(--shadow); }
 table { width:100%; border-collapse:collapse; font-size:.79rem; }
-th { text-align:left; padding:10px 14px; font-size:.6rem; font-weight:500; letter-spacing:.1em; text-transform:uppercase; color:var(--text-faint); background:var(--cream); border-bottom:1px solid var(--rule); white-space:nowrap; }
+th { text-align:left; padding:10px 14px; font-size:.6rem; font-weight:500; letter-spacing:.1em; text-transform:none; color:var(--text-faint); background:var(--cream); border-bottom:1px solid var(--rule); white-space:nowrap; }
 td { padding:11px 14px; border-bottom:1px solid var(--cream-dark); vertical-align:middle; color:var(--ink); }
 tr:last-child td { border-bottom:none; }
 tr.clickable { cursor:pointer; transition:background .12s; }
 tr.clickable:hover td { background:var(--brass-pale); }
 tr.gifted td { opacity:.45; }
 
-.badge { display:inline-block; font-size:.6rem; font-weight:500; letter-spacing:.07em; text-transform:uppercase; padding:4px 12px; border-radius:20px; }
+.badge { display:inline-block; font-size:.6rem; font-weight:500; letter-spacing:.07em; text-transform:none; padding:4px 12px; border-radius:20px; }
 .b-working  { background:var(--ok-bg); color:var(--ok-text); }
 .b-resting  { background:var(--info-bg); color:var(--info-text); }
 .b-enroute  { background:#e8e4d8; color:#6a5020; }
@@ -173,7 +173,7 @@ tr.gifted td { opacity:.45; }
 .b-no       { background:var(--neutral-bg); color:var(--neutral-text); }
 .b-limited  { background:#e4dcd0; color:#6a4820; }
 
-.back-btn { font-family:'Plus Jakarta Sans',sans-serif; font-size:.68rem; letter-spacing:.08em; text-transform:uppercase; color:var(--text-faint); cursor:pointer; background:none; border:none; display:flex; align-items:center; gap:5px; margin-bottom:18px; transition:color .15s; }
+.back-btn { font-family:'Plus Jakarta Sans',sans-serif; font-size:.68rem; letter-spacing:.08em; text-transform:none; color:var(--text-faint); cursor:pointer; background:none; border:none; display:flex; align-items:center; gap:5px; margin-bottom:18px; transition:color .15s; }
 .back-btn:hover { color:var(--brass); }
 .img-block { margin-bottom:18px; }
 .panel.has-img { display:grid; grid-template-columns:300px minmax(0,1fr); column-gap:28px; align-items:start; }
@@ -195,12 +195,12 @@ tr.gifted td { opacity:.45; }
 .detail-grid { display:grid; grid-template-columns:1fr 1fr; gap:0 32px; }
 .detail-row { padding:8px 0; border-bottom:1px solid var(--cream-dark); }
 .detail-row:last-child { border-bottom:none; }
-.detail-label { font-size:.6rem; text-transform:uppercase; letter-spacing:.1em; color:var(--text-faint); margin-bottom:3px; }
+.detail-label { font-size:.6rem; text-transform:none; letter-spacing:.1em; color:var(--text-faint); margin-bottom:3px; }
 .detail-value { font-size:.84rem; color:var(--ink); }
-.section-title { font-size:.62rem; font-weight:500; letter-spacing:.12em; text-transform:uppercase; color:var(--text-faint); margin-bottom:13px; margin-top:3px; }
+.section-title { font-size:.62rem; font-weight:500; letter-spacing:.12em; text-transform:none; color:var(--text-faint); margin-bottom:13px; margin-top:3px; }
 
 .btn-row { display:flex; gap:8px; margin-top:18px; flex-wrap:wrap; }
-.btn { font-family:'Plus Jakarta Sans',sans-serif; font-size:.68rem; font-weight:500; letter-spacing:.08em; text-transform:uppercase; padding:6px 15px; border-radius:20px; border:1px solid var(--cream-dark); background:white; color:var(--mist); cursor:pointer; transition:all .15s; }
+.btn { font-family:'Plus Jakarta Sans',sans-serif; font-size:.68rem; font-weight:500; letter-spacing:.08em; text-transform:none; padding:6px 15px; border-radius:20px; border:1px solid var(--cream-dark); background:white; color:var(--mist); cursor:pointer; transition:all .15s; }
 .btn:hover { border-color:var(--brass); color:var(--gunmetal); }
 .btn-primary { background:var(--gunmetal); border-color:var(--gunmetal); color:var(--brass-light); }
 .btn-primary:hover { background:var(--teal); border-color:var(--teal); color:var(--brass-pale); }
@@ -222,7 +222,7 @@ tr.gifted td { opacity:.45; }
 .form-grid.three { grid-template-columns:1fr 1fr 1fr; }
 .form-full { grid-column:1/-1; }
 .form-row { display:flex; flex-direction:column; gap:4px; }
-.form-label { font-size:.6rem; text-transform:uppercase; letter-spacing:.1em; color:var(--text-dim); }
+.form-label { font-size:.6rem; text-transform:none; letter-spacing:.1em; color:var(--text-dim); }
 .form-row input,.form-row select,.form-row textarea { font-family:'Plus Jakarta Sans',sans-serif; font-size:.81rem; padding:7px 10px; border:1px solid var(--cream-dark); border-radius:8px; background:var(--cream); color:var(--ink); outline:none; transition:border-color .18s; width:100%; }
 .form-row input:focus,.form-row select:focus,.form-row textarea:focus { border-color:var(--brass); background:white; }
 .form-row textarea { resize:vertical; min-height:72px; }
@@ -312,6 +312,58 @@ tr.gifted td { opacity:.45; }
   .metric { padding:12px; }
   .metric-value { font-size:clamp(1.3rem,6vw,2.1rem); overflow-wrap:anywhere; }
   .table-wrap table { min-width:700px; }
+}
+/* Sentence case is the UI convention. Stored names and acronyms retain their case. */
+.tab,.metric-label,.detail-label,.section-title,.form-label,.btn,.btn-add,.badge,.back-btn,.sheet .sec h5,.sync-bar button,th { text-transform:none; letter-spacing:normal; }
+.metric-label,.detail-label,.form-label,th,.tab { color:var(--ink-soft); }
+.metric-label,.detail-label,.form-label,.section-title,th { font-size:.75rem; }
+.tab { font-size:.82rem; min-height:44px; }
+.btn,.btn-add,.back-btn { min-height:44px; font-size:.8rem; }
+.collection-scope,.results-note { font-size:.8rem; color:var(--ink-soft); margin:0 0 10px; }
+.results-note { margin:12px 0; }
+.sheet { display:flex; flex-direction:column; overflow:hidden; max-height:85vh; max-height:85dvh; }
+.sheet .sh-head,.sheet .sh-foot { flex:none; background:#fff; }
+.sheet .sh-head { padding-bottom:16px; }
+#stylo-sheet-body { overflow-y:auto; overscroll-behavior:contain; min-height:0; padding-bottom:12px; }
+.sheet .sh-foot { border-top:1px solid var(--rule); padding-bottom:16px; }
+.sheet .clear[hidden] { display:none; }
+.sheet-label { display:block; margin-bottom:8px; font-size:.85rem; font-weight:500; }
+.sheet select { width:100%; min-height:44px; font:inherit; font-size:16px; padding:10px; color:var(--ink); background:#fff; border:1px solid var(--np-thread); border-radius:8px; }
+.sheet .opt.on { outline:none; box-shadow:none; transform:none; border-color:var(--np-deep); }
+.sheet button:focus-visible,.record-link:focus-visible { outline:3px solid var(--brass); outline-offset:3px; }
+.mobile-records { display:none; }
+.detail-group { grid-column:1/-1; font-size:1rem; font-weight:500; margin:18px 0 6px; }
+.detail-group:first-child { margin-top:0; }
+.detail-grid,.detail-row,.panel-title,.record-identity { min-width:0; overflow-wrap:anywhere; }
+.panel-title { line-height:1.3; }
+.detail-heading { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:4px; }
+.detail-identity { flex:1; min-width:0; overflow-wrap:anywhere; }
+.detail-heading > .badge { flex:none; }
+.record-more { position:relative; }
+.record-more summary { cursor:pointer; }
+.record-more > button { display:block; margin-top:8px; }
+@media(max-width:600px){
+  .desktop-list { display:none; }
+  .form-row input,.form-row select,.form-row textarea { font-size:16px; }
+  .care-entry { grid-template-columns:minmax(0,1fr) auto; }
+  .care-entry > span { grid-column:1; }
+  .care-entry > .btn { grid-column:2; grid-row:1 / span 3; align-self:start; }
+  .care-entry > .care-note { grid-column:1/-1; }
+  .mobile-records { display:grid; gap:12px; }
+  .record-card { background:#fff; border:1px solid var(--rule); border-radius:12px; padding:16px; min-width:0; box-shadow:0 2px 8px var(--shadow); }
+  .record-heading { display:flex; align-items:flex-start; gap:10px; }
+  .record-heading .badge { flex:none; padding:5px 8px; font-size:.7rem; text-transform:none; letter-spacing:normal; }
+  .record-identity { flex:1; }
+  .record-identity h3 { font-size:1rem; line-height:1.4; font-weight:500; }
+  .record-identity p { color:var(--ink-soft); font-size:.8rem; margin-top:4px; }
+  .record-link { color:var(--ink); text-align:left; background:none; border:0; font:inherit; cursor:pointer; overflow-wrap:anywhere; min-height:44px; }
+  .record-thumb { width:64px; height:64px; object-fit:contain; border-radius:8px; background:#fff; flex:none; }
+  .record-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:14px; }
+  .record-fields > div { min-width:0; overflow-wrap:anywhere; }
+  .record-fields dt { font-size:.75rem; color:var(--ink-soft); margin-bottom:3px; }
+  .record-fields dd { font-size:.85rem; }
+  .panel { padding:16px; }
+  .panel-title { font-size:1.35rem; }
 }
 </style>
 </head>
@@ -413,7 +465,7 @@ tr.gifted td { opacity:.45; }
   <button class="tab active" onclick="showTab('summary',this)">Summary</button>
   <button class="tab" onclick="showTab('pens',this)">Pens</button>
   <button class="tab" onclick="showTab('inks',this)">Inks</button>
-  <button class="tab" onclick="showTab('journal',this)">Stylograph</button>
+  <button class="tab" onclick="showTab('journal',this)">Journal</button>
   <button class="tab" onclick="showTab('pairing',this)">Pairings</button>
 </div>
 
@@ -936,8 +988,9 @@ if(configOk()&&!stored){pens=[];inks=[];accessories=[];journal=[];}
 
 let penCaseView=false,caseAuditChecked=new Set();
 let currentTab='summary',penDetail=null,inkDetail=null,accDetail=null;
+let penSizeFilter='',penSortDir=1,inkSortDir=1,inkNeedsDetails=false,sheetMode='filters',listResultCount=0;
 let penStatusFilter='',penNibFilter='',penLocFilter='',penMakerFilter='',inkColorFilter='',inkStatusFilter='',inkMakerFilter='',inkSortBy='name',inkSearchVal='',penSearchVal='',penSortBy='model',accSortBy='name',accSearchVal='',accTypeFilter='',accStatusFilter='';
-function setPenFilter(type,val){if(type==='status')penStatusFilter=val;else if(type==='location')penLocFilter=val;else penNibFilter=val;renderPens();}
+function setPenFilter(type,val){if(type==='status')penStatusFilter=val;else if(type==='location')penLocFilter=val;else if(type==='size')penSizeFilter=val;else penNibFilter=val;renderPens();}
 function setInkFilter(type,val){if(type==='color')inkColorFilter=val;else if(type==='maker')inkMakerFilter=val;else inkStatusFilter=val;renderInks();}
 function uid(){return '_'+Math.random().toString(36).slice(2,9);}
 function parseOrderDate(val){
@@ -1020,19 +1073,19 @@ function renderSummary(){
   const retailTotal=rows.reduce((n,r)=>n+r.retail,0);
   const working=p.filter(x=>x.status==='Working').length;
   const limited=bottles.filter(x=>x.limited).length;
-  const incomplete=bottles.filter(x=>[x.color,x.size,x.shimmer,x.sheen,x.shading].some(v=>v===null||v===undefined||v==='')).length;
+  const incomplete=i.filter(inkNeedsMoreDetails).length;
   const count=rows.reduce((n,r)=>n+r.count,0);
-  const metrics=[['Collection cost',summaryMoney(total)],['Collection value (retail)',summaryMoney(retailTotal)],['Pens currently inked',working+' / '+p.length],['Limited-edition inks',limited],['Inks needing details',incomplete],['Last pen inventory',lastInventoryLabel()]];
+  const metrics=[['Purchase cost',summaryMoney(total)],['Retail value',summaryMoney(retailTotal)],['Pens currently inked',working+' / '+p.length],['Limited-edition inks',limited],['Inks needing details',incomplete],['Last pen inventory',lastInventoryLabel()]];
   document.getElementById('tab-content').innerHTML=
     '<h2 class="summary-heading">Collection overview</h2><p class="summary-intro">Your pens and inks at a glance, calculated from the current collection.</p>'+
     '<div class="metrics summary-metrics">'+metrics.map(([label,value])=>'<div class="metric"><div class="metric-label">'+esc(label)+'</div><div class="metric-value">'+esc(String(value))+'</div></div>').join('')+'</div>'+
-    '<div class="table-wrap summary-overview"><table><thead><tr><th scope="col">Category</th><th scope="col">Records</th><th scope="col">Collection cost</th><th scope="col">Collection value (retail)</th></tr></thead><tbody>'+
+    '<div class="table-wrap summary-overview"><table><thead><tr><th scope="col">Category</th><th scope="col">Records</th><th scope="col">Purchase cost</th><th scope="col">Retail value</th></tr></thead><tbody>'+
     rows.map(r=>'<tr><td>'+esc(r.label)+'</td><td>'+r.count+'</td><td>'+summaryMoney(r.paid)+'</td><td>'+(r.hasRetail?summaryMoney(r.retail):'&mdash;')+'</td></tr>').join('')+
     '</tbody><tfoot><tr><td>Total</td><td>'+count+'</td><td>'+summaryMoney(total)+'</td><td>'+summaryMoney(retailTotal)+'</td></tr></tfoot></table></div>'+
-    '<p class="summary-note">Gifted records excluded. Ink records include '+bottles.length+' individual inks or additives and '+sets+' sample-set records. Set purchase costs are counted once as recorded. Collection cost is the recorded purchase total. Collection value is the recorded retail subtotal, not an appraisal; missing retail prices are not estimated. An em dash indicates no positive retail amount recorded.</p>'+
+    '<p class="summary-note">Gifted records excluded. Ink records include '+bottles.length+' individual inks or additives and '+sets+' sample-set records. Set purchase costs are counted once as recorded. Purchase cost is the recorded purchase total. Retail value is the recorded retail subtotal, not an appraisal; missing retail prices are not estimated. An em dash indicates no positive retail amount recorded.</p>'+
     '<div class="summary-grid">'+
     '<section class="panel"><h3 class="summary-heading">Purchase cost by category</h3>'+summaryBars(rows.map(r=>[r.label,r.paid]),summaryMoney)+'</section>'+
-    '<section class="panel"><h3 class="summary-heading">Pens by nib size</h3>'+summaryBars(summaryGroups(p,'nib_size'),String)+'</section>'+
+    '<section class="panel"><h3 class="summary-heading">Pens by nib size</h3>'+summaryBars(summaryGroups(p,'nib_size').map(([label,count])=>[displayLabel(label),count]),String)+'</section>'+
     '<section class="panel"><h3 class="summary-heading">Inks by color family</h3>'+summaryBars(summaryGroups(bottles,'color'),String)+'</section>'+
     '<section class="panel"><h3 class="summary-heading">Pens by maker</h3>'+summaryBars(summaryGroups(p,'maker'),String)+'</section></div>';
 }
@@ -1053,10 +1106,29 @@ function renderPenCases(){
     '<div class="metrics"><div class="metric"><div class="metric-label">Expected pens</div><div class="metric-value">'+all.length+'</div></div><div class="metric"><div class="metric-label">Confirmed</div><div class="metric-value">'+checked+'</div></div><div class="metric"><div class="metric-label">Remaining</div><div class="metric-value">'+(all.length-checked)+'</div></div><div class="metric"><div class="metric-label">Locations</div><div class="metric-value">'+groups.size+'</div></div></div>'+
     '<p class="summary-note">Last completed inventory: <strong>'+esc(lastInventoryLabel())+'</strong></p>'+
     '<div class="controls"><button class="ubtn" onclick="penCaseView=false;renderPens()">List view</button><button class="ubtn" '+(all.length>0&&checked===all.length?'':'disabled')+' onclick="completePenInventory()">Complete inventory</button><button class="ubtn" onclick="if(confirm(\'Clear all inventory checkmarks?\')){caseAuditChecked.clear();renderPenCases();}">Reset checklist</button></div>'+
-    '<p class="summary-note">Checkmarks are temporary. When all pens are confirmed, select Complete inventory to save the date and count permanently in Stylograph.</p>'+
+    '<p class="summary-note">Checkmarks are temporary. When all pens are confirmed, select Complete inventory to save the date and count permanently in the journal.</p>'+
     order.map(location=>{const items=groups.get(location).slice().sort((a,b)=>(a.maker||'').localeCompare(b.maker||'')||(a.model||'').localeCompare(b.model||''));const n=items.filter(p=>caseAuditChecked.has(p.id)).length;return '<section class="case-section"><div class="case-heading"><h3>'+esc(location)+'</h3><span>'+n+' / '+items.length+' confirmed</span></div><div class="table-wrap"><table class="case-table"><thead><tr><th scope="col">Found</th><th scope="col">Pen</th><th scope="col">Maker</th><th scope="col">Nib</th><th scope="col">Status</th><th scope="col">Ink</th></tr></thead><tbody>'+items.map(row).join('')+'</tbody></table></div></section>';}).join('');
 }
 
+function inkNeedsMoreDetails(i){return i.status!=='Gifted'&&i.color!=='Sample Set'&&i.size!=='Sample Set'&&[i.color,i.size,i.shimmer,i.sheen,i.shading].some(v=>v===null||v===undefined||v==='');}
+function displayLabel(value){const labels={'En Route':'En route','Extra Fine':'Extra fine','Ultra Extra Fine':'Ultra extra fine','Sample Set':'Sample set','14K Gold':'14K gold','18K Gold':'18K gold','21K Gold':'21K gold'};return labels[value]||String(value||'');}
+function matchesSearch(item,query,fields){const normalize=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase();return !query||fields.some(k=>normalize(item[k]).includes(normalize(query)));}
+function compareRecords(a,b,key,tie,direction){
+  const av=a[key],bv=b[key],missing=v=>v===null||v===undefined||v==='';
+  if(missing(av)!==missing(bv))return missing(av)?1:-1;
+  if(missing(av)&&missing(bv))return String(a[tie]||'').localeCompare(String(b[tie]||''),undefined,{sensitivity:'base',numeric:true});
+  const sizes=['Ultra Extra Fine','Extra Fine','Fine','Medium','Broad','Stub'];
+  const cmp=key==='nib_size'?(sizes.indexOf(av)<0?99:sizes.indexOf(av))-(sizes.indexOf(bv)<0?99:sizes.indexOf(bv)):String(av).localeCompare(String(bv),undefined,{sensitivity:'base',numeric:true});
+  return (cmp||String(a[tie]||'').localeCompare(String(b[tie]||''),undefined,{sensitivity:'base',numeric:true}))*direction;
+}
+function resultsNote(count,total){return '<p class="results-note" role="status">Showing '+count+' of '+total+'</p>';}
+function cardField(label,value){return '<div><dt>'+esc(label)+'</dt><dd>'+esc(displayLabel(value)||'Not recorded')+'</dd></div>';}
+function cardOpen(kind,id){return esc('open'+kind+'('+JSON.stringify(id)+')');}
+function mobilePenCards(data){return '<div class="mobile-records">'+(data.length?data.map(p=>{
+  const img=Array.isArray(p.images)&&p.images[0];
+  return '<article class="record-card"><div class="record-heading">'+(img?'<img class="record-thumb" src="'+esc(img)+'" alt="" loading="lazy">':'')+'<div class="record-identity"><h3><button class="record-link" onclick="'+cardOpen('Pen',p.id)+'">'+esc(p.model)+'</button></h3><p>'+esc(p.maker)+'</p></div><span class="badge">'+esc(displayLabel(p.status))+'</span></div><dl class="record-fields">'+cardField('Nib size',p.nib_size)+cardField('Nib material',p.nib_type)+cardField('Current ink',currentInkForPen(p))+cardField('Location',p.location)+'</dl></article>';
+}).join(''):'<p class="empty">No pens match. Change your search or clear filters.</p>')+'</div>';}
+function mobileInkCards(data){return '<div class="mobile-records">'+(data.length?data.map(i=>'<article class="record-card"><div class="record-heading"><div class="record-identity"><h3><button class="record-link" onclick="'+cardOpen('Ink',i.id)+'">'+esc(i.name)+'</button></h3><p>'+esc(i.maker)+'</p></div><span class="badge">'+esc(displayLabel(i.status))+'</span></div><dl class="record-fields">'+cardField('Color family',i.color)+cardField('Size',i.size)+cardField('Shimmer',i.shimmer)+cardField('Sheen',i.sheen)+cardField('Shading',i.shading)+'</dl></article>').join(''):'<p class="empty">No inks match. Change your search or clear filters.</p>')+'</div>';}
 function renderPens(){
   if(penCaseView){renderPenCases();return;}
   const el=document.getElementById('tab-content');
@@ -1070,33 +1142,30 @@ function renderPens(){
   const makers=[...new Set(pens.map(p=>p.maker))].sort();
   const locs=[...new Set(pens.map(p=>p.location).filter(Boolean))].sort();
   const nibOrder={'Ultra Extra Fine':-1,'Extra Fine':0,'Fine':1,'Medium':2,'Broad':3,'Stub':4};
-  const data=pool.filter(p=>(!sv||p.model.toLowerCase().includes(sv.toLowerCase())||p.maker.toLowerCase().includes(sv.toLowerCase()))&&(!mf||p.maker===mf)&&(!sf||p.status===sf)&&(!nf||p.nib_type===nf)&&(!lf||p.location===lf)).sort((a,b)=>{
-    if(so==='maker'){const c=a.maker.localeCompare(b.maker);return c!==0?c:a.model.localeCompare(b.model);}
-    if(so==='supplier'){const as=a.supplier||'';const bs=b.supplier||'';if(!as&&bs)return 1;if(as&&!bs)return -1;const c=as.localeCompare(bs);return c!==0?c:a.model.localeCompare(b.model);}
-    if(so==='nib'){const c=(nibOrder[a.nib_size]??99)-(nibOrder[b.nib_size]??99);return c!==0?c:a.model.localeCompare(b.model);}
-    return a.model.localeCompare(b.model);
-  });
+  const data=pool.filter(p=>matchesSearch(p,sv,['model','maker','nib_size','nib_type','location','supplier'])&&(!mf||p.maker===mf)&&(!sf||p.status===sf)&&(!nf||p.nib_type===nf)&&(!penSizeFilter||p.nib_size===penSizeFilter)&&(!lf||p.location===lf)).sort((a,b)=>compareRecords(a,b,so==='nib'?'nib_size':so,'model',penSortDir));
   const ap=activePens();const working=ap.filter(p=>p.status==='Working').length;const tv=ap.reduce((s,p)=>s+(p.purchase||0),0);const gifted=pens.filter(p=>p.status==='Gifted').length;
+  listResultCount=data.length;
   el.innerHTML=`
-  <div class="metrics">
+  <p class="collection-scope">Collection totals</p><div class="metrics">
     <div class="metric"><div class="metric-label">In collection</div><div class="metric-value">${ap.length}</div></div>
     <div class="metric"><div class="metric-label">Currently inked</div><div class="metric-value">${working}</div></div>
     <div class="metric"><div class="metric-label">Gifted</div><div class="metric-value">${gifted}</div></div>
-    <div class="metric"><div class="metric-label">Collection value</div><div class="metric-value">$${tv.toLocaleString('en-US',{maximumFractionDigits:0})}</div></div>
+    <div class="metric"><div class="metric-label">Purchase cost</div><div class="metric-value">$${tv.toLocaleString('en-US',{maximumFractionDigits:0})}</div></div>
   </div>
   <div class="controls" style="flex-direction:column;align-items:stretch;gap:6px">
     <div class="search-wrap" style="width:100%"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><input id="pen-search" placeholder="Search pens\u2026" value="${esc(sv)}" oninput="penSearchVal=this.value;renderPens()"></div>
     <div class="ubar">
       <button class="ubtn" onclick="openStyloSheet()">\u2630 Filters <span class="cnt" id="pen-fcount" hidden></span></button>
       <button class="ubtn" onclick="openStyloSheet('sort')">\u21C5 <span id="pen-slabel">Model</span></button>
-      <button class="ubtn" onclick="penCaseView=true;renderPens()">Inventory</button>
+      <button class="ubtn" onclick="penCaseView=true;renderPens()">Inventory check</button>
       <button class="ubtn add" onclick="showAddPen()">+ Add pen</button>
     </div>
     <div class="chips" id="pen-chips"></div>
   </div>
-  <div class="table-wrap"><table>
+  ${resultsNote(data.length,pool.length)}${mobilePenCards(data)}
+  <div class="table-wrap desktop-list"><table>
     <thead><tr><th>Model</th><th>Maker</th><th>Nib</th><th>Type</th><th>Special</th><th>Status</th><th>Location</th><th>Supplier</th></tr></thead>
-    <tbody>${data.map(p=>`<tr class="clickable${p.status==='Gifted'?' gifted':''}" onclick="openPen('${p.id}')"><td>${esc(p.model)}</td><td>${esc(p.maker)}</td><td>${esc(p.nib_size)}</td><td>${esc(p.nib_type)}</td><td><span class="badge ${p.special?'b-yes':'b-no'}">${p.special?'Yes':'No'}</span></td><td><span class="badge b-${p.status==='En Route'?'enroute':p.status.toLowerCase()}">${esc(p.status)}</span></td><td>${esc(p.location||'\u2014')}</td><td>${esc(p.supplier||'\u2014')}</td></tr>`).join('')}
+    <tbody>${data.map(p=>`<tr class="clickable${p.status==='Gifted'?' gifted':''}" onclick="openPen('${p.id}')"><td>${esc(p.model)}</td><td>${esc(p.maker)}</td><td>${esc(displayLabel(p.nib_size))}</td><td>${esc(displayLabel(p.nib_type))}</td><td><span class="badge ${p.special?'b-yes':'b-no'}">${p.special?'Yes':'No'}</span></td><td><span class="badge b-${p.status==='En Route'?'enroute':p.status.toLowerCase()}">${esc(displayLabel(p.status))}</span></td><td>${esc(p.location||'\u2014')}</td><td>${esc(p.supplier||'\u2014')}</td></tr>`).join('')}
     ${data.length===0?'<tr><td colspan="8" style="text-align:center;color:#ccc;padding:3rem;font-style:italic;font-family:\'Plus Jakarta Sans\',sans-serif;font-size:1rem">No pens match</td></tr>':''}
     </tbody></table></div>`;
   if(penSearchVal){const el2=document.getElementById('pen-search');if(el2){el2.focus();el2.setSelectionRange(el2.value.length,el2.value.length);}}
@@ -1111,18 +1180,18 @@ function renderPenDetail(){
   el.innerHTML=`<button class="back-btn" onclick="penDetail=null;renderPens()">\u2190 Back to pens</button>
   <div class="panel${imageBlock(p)?' has-img':''}">
     ${imageBlock(p)}
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px">
-      <div><div class="panel-title">${esc(p.model)}</div><div class="panel-sub">${esc(p.maker)}</div></div>
-      <span class="badge b-${p.status==='En Route'?'enroute':p.status.toLowerCase()}">${esc(p.status)}</span>
+    <div class="detail-heading">
+      <div class="detail-identity"><div class="panel-title">${esc(p.model)}</div><div class="panel-sub">${esc(p.maker)}</div></div>
+      <span class="badge b-${p.status==='En Route'?'enroute':p.status.toLowerCase()}">${esc(displayLabel(p.status))}</span>
     </div>
-    <div class="detail-grid">
-      <div class="detail-row"><div class="detail-label">Nib size</div><div class="detail-value">${esc(p.nib_size)}</div></div>
-      <div class="detail-row"><div class="detail-label">Nib type</div><div class="detail-value">${esc(p.nib_type)}</div></div>
+    <div class="detail-grid"><h3 class="detail-group">Item details</h3>
+      <div class="detail-row"><div class="detail-label">Nib size</div><div class="detail-value">${esc(displayLabel(p.nib_size))}</div></div>
+      <div class="detail-row"><div class="detail-label">Nib type</div><div class="detail-value">${esc(displayLabel(p.nib_type))}</div></div>
       <div class="detail-row"><div class="detail-label">Special edition</div><div class="detail-value">${p.special?'Yes':'No'}</div></div>
       <div class="detail-row"><div class="detail-label">Location</div><div class="detail-value">${esc(p.location||'\u2014')}</div></div>
       <div class="detail-row"><div class="detail-label">${p.status==='Gifted'?'Gifted to':'Current ink'}</div><div class="detail-value">${p.status==='Gifted'?esc(p.gifted_to||'\u2014'):(currentInkForPen(p)?esc(currentInkForPen(p)):'\u2014')}</div></div>
-      <div class="detail-row"><div class="detail-label">Retail price</div><div class="detail-value">${p.retail>0?'$'+p.retail.toFixed(2):'\u2014'}</div></div>
-      <div class="detail-row"><div class="detail-label">Purchase price</div><div class="detail-value">${p.purchase>0?'$'+p.purchase.toFixed(2):'\u2014'}</div></div>
+      <h3 class="detail-group">Purchase details</h3><div class="detail-row"><div class="detail-label">Retail value</div><div class="detail-value">${p.retail>0?'$'+Math.round(p.retail).toLocaleString('en-US'):'\u2014'}</div></div>
+      <div class="detail-row"><div class="detail-label">Purchase cost</div><div class="detail-value">${p.purchase>0?'$'+Math.round(p.purchase).toLocaleString('en-US'):'\u2014'}</div></div>
       <div class="detail-row"><div class="detail-label">Supplier</div><div class="detail-value">${esc(p.supplier||'\u2014')}</div></div>
       <div class="detail-row"><div class="detail-label">Order number</div><div class="detail-value">${esc(p.order_number||'\u2014')}</div></div>
       <div class="detail-row" style="grid-column:1/-1"><div class="detail-label">Order date</div><div class="detail-value">${esc(p.order_date||'\u2014')}</div></div>
@@ -1131,7 +1200,7 @@ function renderPenDetail(){
       ${p.status!=='Gifted'&&p.status!=='En Route'?`<button class="btn btn-primary" onclick="cycleStatus('${p.id}')">${p.status==='Working'?'Mark resting':'Mark working'}</button>`:''}
       <button class="btn" onclick="showEditPen('${p.id}')">Edit</button>
       ${p.status!=='Gifted'?`<button class="btn" onclick="markGifted('${p.id}')">Mark as gifted</button>`:''}
-      <button class="btn btn-danger" onclick="deletePen('${p.id}')">Remove</button>
+      <details class="record-more"><summary class="btn">More</summary><button class="btn btn-danger" onclick="deletePen('${p.id}')">Remove</button></details>
     </div>
   </div>
   <div class="panel">
@@ -1162,7 +1231,7 @@ function deleteCare(pid,cid){const p=pens.find(x=>x.id===pid);p.care=p.care.filt
 function showAddPen(){
   const makers=[...new Set(pens.map(p=>p.maker))].sort();
   const locs=[...new Set(pens.map(p=>p.location).filter(Boolean))].sort();
-  showModal('Add pen',`<div class="form-grid"><div class="form-row form-full"><div class="form-label">Model name</div><input type="text" id="f-model"></div><div class="form-row"><div class="form-label">Maker</div><input type="text" id="f-maker" list="ml"><datalist id="ml">${makers.map(m=>`<option value="${esc(m)}">`).join('')}</datalist></div><div class="form-row"><div class="form-label">Nib size</div><select id="f-nib-size"><option>Ultra Extra Fine</option><option>Extra Fine</option><option selected>Fine</option><option>Medium</option><option>Broad</option><option>Stub</option></select></div><div class="form-row"><div class="form-label">Nib type</div><select id="f-nib-type"><option selected>Steel</option><option>14K Gold</option><option>18K Gold</option><option>21K Gold</option></select></div><div class="form-row"><div class="form-label">Retail price</div><input type="text" id="f-retail" placeholder="0.00"></div><div class="form-row"><div class="form-label">Purchase price</div><input type="text" id="f-purchase" placeholder="0.00"></div><div class="form-row"><div class="form-label">Special edition</div><select id="f-special"><option value="false">No</option><option value="true">Yes</option></select></div><div class="form-row"><div class="form-label">Status</div><select id="f-status"><option>Resting</option><option>En Route</option><option>Working</option></select></div><div class="form-row"><div class="form-label">Location</div><input type="text" id="f-location" list="locl" placeholder="e.g. Tier 1"><datalist id="locl">${locs.map(l=>`<option value="${esc(l)}">`).join('')}</datalist></div><div class="form-row form-full"><div class="form-label">Supplier</div><input type="text" id="f-supplier" placeholder="e.g. Atlas Stationers"></div><div class="form-row"><div class="form-label">Order number</div><input type="text" id="f-order-number" placeholder="e.g. 372763"></div><div class="form-row"><div class="form-label">Order date</div><input type="date" id="f-order-date"></div>${imagesField([])}</div>`,()=>{const model=document.getElementById('f-model').value.trim();const maker=document.getElementById('f-maker').value.trim();if(!model||!maker){alert('Model and maker are required');return;}pens.push({id:uid(),model,maker,nib_size:document.getElementById('f-nib-size').value,nib_type:document.getElementById('f-nib-type').value,special:document.getElementById('f-special').value==='true',retail:parseFloat(document.getElementById('f-retail').value)||0,purchase:parseFloat(document.getElementById('f-purchase').value)||0,status:document.getElementById('f-status').value,location:document.getElementById('f-location').value.trim(),supplier:document.getElementById('f-supplier').value.trim(),order_number:document.getElementById('f-order-number').value.trim(),order_date:parseOrderDate(document.getElementById('f-order-date').value),care:[]});applyImages(pens[pens.length-1]);scheduleSave();closeModal();renderPens();});
+  showModal('Add pen',`<div class="form-grid"><div class="form-row form-full"><div class="form-label">Model name</div><input type="text" id="f-model"></div><div class="form-row"><div class="form-label">Maker</div><input type="text" id="f-maker" list="ml"><datalist id="ml">${makers.map(m=>`<option value="${esc(m)}">`).join('')}</datalist></div><div class="form-row"><div class="form-label">Nib size</div><select id="f-nib-size"><option value="Ultra Extra Fine">Ultra extra fine</option><option value="Extra Fine">Extra fine</option><option selected>Fine</option><option>Medium</option><option>Broad</option><option>Stub</option></select></div><div class="form-row"><div class="form-label">Nib type</div><select id="f-nib-type"><option selected>Steel</option><option value="14K Gold">14K gold</option><option value="18K Gold">18K gold</option><option value="21K Gold">21K gold</option></select></div><div class="form-row"><div class="form-label">Retail price</div><input type="text" id="f-retail" placeholder="0.00"></div><div class="form-row"><div class="form-label">Purchase price</div><input type="text" id="f-purchase" placeholder="0.00"></div><div class="form-row"><div class="form-label">Special edition</div><select id="f-special"><option value="false">No</option><option value="true">Yes</option></select></div><div class="form-row"><div class="form-label">Status</div><select id="f-status"><option>Resting</option><option value="En Route">En route</option><option>Working</option></select></div><div class="form-row"><div class="form-label">Location</div><input type="text" id="f-location" list="locl" placeholder="e.g. Tier 1"><datalist id="locl">${locs.map(l=>`<option value="${esc(l)}">`).join('')}</datalist></div><div class="form-row form-full"><div class="form-label">Supplier</div><input type="text" id="f-supplier" placeholder="e.g. Atlas Stationers"></div><div class="form-row"><div class="form-label">Order number</div><input type="text" id="f-order-number" placeholder="e.g. 372763"></div><div class="form-row"><div class="form-label">Order date</div><input type="date" id="f-order-date"></div>${imagesField([])}</div>`,()=>{const model=document.getElementById('f-model').value.trim();const maker=document.getElementById('f-maker').value.trim();if(!model||!maker){alert('Model and maker are required');return;}pens.push({id:uid(),model,maker,nib_size:document.getElementById('f-nib-size').value,nib_type:document.getElementById('f-nib-type').value,special:document.getElementById('f-special').value==='true',retail:parseFloat(document.getElementById('f-retail').value)||0,purchase:parseFloat(document.getElementById('f-purchase').value)||0,status:document.getElementById('f-status').value,location:document.getElementById('f-location').value.trim(),supplier:document.getElementById('f-supplier').value.trim(),order_number:document.getElementById('f-order-number').value.trim(),order_date:parseOrderDate(document.getElementById('f-order-date').value),care:[]});applyImages(pens[pens.length-1]);scheduleSave();closeModal();renderPens();});
 }
 
 function showEditPen(id){
@@ -1180,20 +1249,16 @@ function renderInks(){
   const sf=inkStatusFilter;
   const makers=[...new Set(inks.map(i=>i.maker))].sort();
   const colors=[...new Set(inks.map(i=>i.color).filter(Boolean))].sort();
-  const incomplete=i=>[i.shimmer,i.sheen,i.shading].some(v=>v===''||v===null||v===undefined);
-  const data=inks.filter(i=>(!sv||i.name.toLowerCase().includes(sv.toLowerCase())||i.maker.toLowerCase().includes(sv.toLowerCase()))&&(!mf||i.maker===mf)&&(!cf||i.color===cf)&&(sf==='Incomplete'?incomplete(i):(!sf||i.status===sf))).sort((a,b)=>{
-    if(so==='maker'){const c=a.maker.localeCompare(b.maker);return c!==0?c:a.name.localeCompare(b.name);}
-    if(so==='supplier'){const as=a.supplier||'';const bs=b.supplier||'';if(!as&&bs)return 1;if(as&&!bs)return -1;const c=as.localeCompare(bs);return c!==0?c:a.name.localeCompare(b.name);}
-    if(so==='color'){const c=(a.color||'').localeCompare(b.color||'');return c!==0?c:a.name.localeCompare(b.name);}
-    return a.name.localeCompare(b.name);
-  });
+  const incomplete=inkNeedsMoreDetails;
+  const data=inks.filter(i=>matchesSearch(i,sv,['name','maker','color','size','supplier'])&&(!mf||i.maker===mf)&&(!cf||i.color===cf)&&(!sf||i.status===sf)&&(!inkNeedsDetails||incomplete(i))).sort((a,b)=>compareRecords(a,b,so,'name',inkSortDir));
   const working=inks.filter(i=>i.status==='Working').length;const tv=inks.reduce((s,i)=>s+(i.purchase||0),0);
+  listResultCount=data.length;
   el.innerHTML=`
-  <div class="metrics">
+  <p class="collection-scope">Collection totals</p><div class="metrics">
     <div class="metric"><div class="metric-label">Total inks</div><div class="metric-value">${inks.length}</div></div>
     <div class="metric"><div class="metric-label">Currently inked</div><div class="metric-value">${working}</div></div>
     <div class="metric"><div class="metric-label">Limited editions</div><div class="metric-value">${inks.filter(i=>i.limited).length}</div></div>
-    <div class="metric"><div class="metric-label">Collection value</div><div class="metric-value">$${tv.toLocaleString('en-US',{maximumFractionDigits:0})}</div></div>
+    <div class="metric"><div class="metric-label">Purchase cost</div><div class="metric-value">$${tv.toLocaleString('en-US',{maximumFractionDigits:0})}</div></div>
   </div>
   <div class="controls" style="flex-direction:column;align-items:stretch;gap:6px">
     <div class="search-wrap" style="width:100%"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><input id="ink-search" placeholder="Search inks\u2026" value="${esc(sv)}" oninput="inkSearchVal=this.value;renderInks()"></div>
@@ -1204,9 +1269,10 @@ function renderInks(){
     </div>
     <div class="chips" id="ink-chips"></div>
   </div>
-  <div class="table-wrap"><table>
+  ${resultsNote(data.length,inks.length)}${mobileInkCards(data)}
+  <div class="table-wrap desktop-list"><table>
     <thead><tr><th>Ink name</th><th>Maker</th><th>Color</th><th>Size</th><th>Shimmer</th><th>Sheen</th><th>Shading</th><th>Limited</th><th>Status</th><th>Supplier</th></tr></thead>
-    <tbody>${data.map(i=>`<tr class="clickable" onclick="openInk('${i.id}')"><td>${esc(i.name)}</td><td>${esc(i.maker)}</td><td>${esc(i.color)}</td><td>${esc(i.size)}</td><td><span class="badge ${i.shimmer==='Yes'?'b-yes':'b-no'}">${esc(i.shimmer||'\u2014')}</span></td><td><span class="badge ${i.sheen&&i.sheen!=='No'?'b-yes':'b-no'}">${esc(i.sheen||'\u2014')}</span></td><td><span class="badge ${i.shading&&i.shading!=='No'?'b-yes':'b-no'}">${esc(i.shading||'\u2014')}</span></td><td>${i.limited?'<span class="badge b-limited">Yes</span>':'<span class="badge b-no">No</span>'}</td><td><span class="badge b-${i.status==='En Route'?'enroute':(i.status||'resting').toLowerCase()}">${esc(i.status)}</span></td><td>${esc(i.supplier||'\u2014')}</td></tr>`).join('')}
+    <tbody>${data.map(i=>`<tr class="clickable" onclick="openInk('${i.id}')"><td>${esc(i.name)}</td><td>${esc(i.maker)}</td><td>${esc(i.color)}</td><td>${esc(i.size)}</td><td><span class="badge ${i.shimmer==='Yes'?'b-yes':'b-no'}">${esc(i.shimmer||'\u2014')}</span></td><td><span class="badge ${i.sheen&&i.sheen!=='No'?'b-yes':'b-no'}">${esc(i.sheen||'\u2014')}</span></td><td><span class="badge ${i.shading&&i.shading!=='No'?'b-yes':'b-no'}">${esc(i.shading||'\u2014')}</span></td><td>${i.limited?'<span class="badge b-limited">Yes</span>':'<span class="badge b-no">No</span>'}</td><td><span class="badge b-${i.status==='En Route'?'enroute':(i.status||'resting').toLowerCase()}">${esc(displayLabel(i.status))}</span></td><td>${esc(i.supplier||'\u2014')}</td></tr>`).join('')}
     ${data.length===0?'<tr><td colspan="10" style="text-align:center;color:#ccc;padding:3rem;font-style:italic;font-family:\'Plus Jakarta Sans\',sans-serif;font-size:1rem">No inks match</td></tr>':''}
     </tbody></table></div>`;
   if(inkSearchVal){const el2=document.getElementById('ink-search');if(el2){el2.focus();el2.setSelectionRange(el2.value.length,el2.value.length);}}
@@ -1219,11 +1285,11 @@ function renderInkDetail(){
   document.getElementById('tab-content').innerHTML=`<button class="back-btn" onclick="inkDetail=null;renderInks()">\u2190 Back to inks</button>
   <div class="panel${imageBlock(i)?' has-img':''}">
     ${imageBlock(i)}
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px">
-      <div><div class="panel-title">${esc(i.name)}</div><div class="panel-sub">${esc(i.maker)}</div></div>
-      <span class="badge b-${i.status==='En Route'?'enroute':(i.status||'resting').toLowerCase()}">${esc(i.status)}</span>
+    <div class="detail-heading">
+      <div class="detail-identity"><div class="panel-title">${esc(i.name)}</div><div class="panel-sub">${esc(i.maker)}</div></div>
+      <span class="badge b-${i.status==='En Route'?'enroute':(i.status||'resting').toLowerCase()}">${esc(displayLabel(i.status))}</span>
     </div>
-    <div class="detail-grid">
+    <div class="detail-grid"><h3 class="detail-group">Item details</h3>
       <div class="detail-row"><div class="detail-label">Color family</div><div class="detail-value">${esc(i.color)}</div></div>
       <div class="detail-row"><div class="detail-label">Size</div><div class="detail-value">${esc(i.size)}</div></div>
       <div class="detail-row form-full" style="grid-column:1/-1"><div class="detail-label">Currently inked in</div><div class="detail-value">${(()=>{const penList=pens.filter(p=>currentInkForPen(p)===i.name).map(p=>p.model);return penList.length?penList.map(m=>esc(m)).join(', '):'\u2014';})()}</div></div>
@@ -1231,8 +1297,8 @@ function renderInkDetail(){
       <div class="detail-row"><div class="detail-label">Sheen</div><div class="detail-value"><span class="badge ${i.sheen&&i.sheen!=='No'?'b-yes':'b-no'}">${esc(i.sheen||'\u2014')}</span></div></div>
       <div class="detail-row"><div class="detail-label">Shading</div><div class="detail-value"><span class="badge ${i.shading&&i.shading!=='No'?'b-yes':'b-no'}">${esc(i.shading||'\u2014')}</span></div></div>
       <div class="detail-row"><div class="detail-label">Limited edition</div><div class="detail-value">${i.limited?'Yes':'No'}</div></div>
-      <div class="detail-row"><div class="detail-label">Retail price</div><div class="detail-value">${i.retail>0?'$'+i.retail.toFixed(2):'\u2014'}</div></div>
-      <div class="detail-row"><div class="detail-label">Purchase price</div><div class="detail-value">${i.purchase>0?'$'+i.purchase.toFixed(2):'\u2014'}</div></div>
+      <h3 class="detail-group">Purchase details</h3><div class="detail-row"><div class="detail-label">Retail value</div><div class="detail-value">${i.retail>0?'$'+Math.round(i.retail).toLocaleString('en-US'):'\u2014'}</div></div>
+      <div class="detail-row"><div class="detail-label">Purchase cost</div><div class="detail-value">${i.purchase>0?'$'+Math.round(i.purchase).toLocaleString('en-US'):'\u2014'}</div></div>
       <div class="detail-row"><div class="detail-label">Supplier</div><div class="detail-value">${esc(i.supplier||'\u2014')}</div></div>
       <div class="detail-row"><div class="detail-label">Order number</div><div class="detail-value">${esc(i.order_number||'\u2014')}</div></div>
       <div class="detail-row" style="grid-column:1/-1"><div class="detail-label">Order date</div><div class="detail-value">${esc(i.order_date||'\u2014')}</div></div>
@@ -1240,7 +1306,7 @@ function renderInkDetail(){
     <div class="btn-row">
       <button class="btn btn-primary" onclick="toggleInkStatus('${i.id}')">${i.status==='Working'?'Mark resting':i.status==='Resting'?'Mark en route':'Mark working'}</button>
       <button class="btn" onclick="showEditInk('${i.id}')">Edit</button>
-      <button class="btn btn-danger" onclick="deleteInk('${i.id}')">Remove</button>
+      <details class="record-more"><summary class="btn">More</summary><button class="btn btn-danger" onclick="deleteInk('${i.id}')">Remove</button></details>
     </div>
   </div>`;
 }
@@ -1250,7 +1316,7 @@ function deleteInk(id){if(!confirm('Remove this ink?'))return;inks=inks.filter(i
 
 function showAddInk(){
   const makers=[...new Set(inks.map(i=>i.maker))].sort();
-  showModal('Add ink',`<div class="form-grid"><div class="form-row form-full"><div class="form-label">Ink name</div><input type="text" id="f-name"></div><div class="form-row"><div class="form-label">Maker</div><input type="text" id="f-maker" list="iml"><datalist id="iml">${makers.map(m=>`<option value="${esc(m)}">`).join('')}</datalist></div><div class="form-row"><div class="form-label">Color family</div><input type="text" id="f-color"></div><div class="form-row"><div class="form-label">Size</div><input type="text" id="f-size" placeholder="50ml"></div><div class="form-row"><div class="form-label">Shimmer</div><select id="f-shimmer"><option value="">—</option><option>No</option><option>Yes</option></select></div><div class="form-row"><div class="form-label">Sheen</div><select id="f-sheen"><option value="">—</option><option>No</option><option>Low</option><option>Medium</option><option>High</option></select></div><div class="form-row"><div class="form-label">Shading</div><select id="f-shading"><option value="">—</option><option>No</option><option>Low</option><option>Medium</option><option>High</option></select></div><div class="form-row"><div class="form-label">Limited edition</div><select id="f-limited"><option value="false">No</option><option value="true">Yes</option></select></div><div class="form-row"><div class="form-label">Status</div><select id="f-status"><option>Resting</option><option>En Route</option></select></div><div class="form-row"><div class="form-label">Retail price</div><input type="text" id="f-retail" placeholder="0.00"></div><div class="form-row"><div class="form-label">Purchase price</div><input type="text" id="f-purchase" placeholder="0.00"></div><div class="form-row form-full"><div class="form-label">Supplier</div><input type="text" id="f-supplier" placeholder="e.g. Atlas Stationers"></div><div class="form-row"><div class="form-label">Order number</div><input type="text" id="f-order-number" placeholder="e.g. 372763"></div><div class="form-row"><div class="form-label">Order date</div><input type="date" id="f-order-date"></div>${imagesField([])}</div>`,()=>{const name=document.getElementById('f-name').value.trim();const maker=document.getElementById('f-maker').value.trim();if(!name||!maker){alert('Name and maker required');return;}inks.push({id:uid(),name,maker,color:document.getElementById('f-color').value||'',shimmer:document.getElementById('f-shimmer').value,sheen:document.getElementById('f-sheen').value,shading:document.getElementById('f-shading').value,limited:document.getElementById('f-limited').value==='true',size:document.getElementById('f-size').value||'',retail:parseFloat(document.getElementById('f-retail').value)||0,purchase:parseFloat(document.getElementById('f-purchase').value)||0,status:document.getElementById('f-status').value,supplier:document.getElementById('f-supplier').value.trim(),order_number:document.getElementById('f-order-number').value.trim(),order_date:parseOrderDate(document.getElementById('f-order-date').value)});applyImages(inks[inks.length-1]);scheduleSave();closeModal();renderInks();});
+  showModal('Add ink',`<div class="form-grid"><div class="form-row form-full"><div class="form-label">Ink name</div><input type="text" id="f-name"></div><div class="form-row"><div class="form-label">Maker</div><input type="text" id="f-maker" list="iml"><datalist id="iml">${makers.map(m=>`<option value="${esc(m)}">`).join('')}</datalist></div><div class="form-row"><div class="form-label">Color family</div><input type="text" id="f-color"></div><div class="form-row"><div class="form-label">Size</div><input type="text" id="f-size" placeholder="50ml"></div><div class="form-row"><div class="form-label">Shimmer</div><select id="f-shimmer"><option value="">—</option><option>No</option><option>Yes</option></select></div><div class="form-row"><div class="form-label">Sheen</div><select id="f-sheen"><option value="">—</option><option>No</option><option>Low</option><option>Medium</option><option>High</option></select></div><div class="form-row"><div class="form-label">Shading</div><select id="f-shading"><option value="">—</option><option>No</option><option>Low</option><option>Medium</option><option>High</option></select></div><div class="form-row"><div class="form-label">Limited edition</div><select id="f-limited"><option value="false">No</option><option value="true">Yes</option></select></div><div class="form-row"><div class="form-label">Status</div><select id="f-status"><option>Resting</option><option value="En Route">En route</option></select></div><div class="form-row"><div class="form-label">Retail price</div><input type="text" id="f-retail" placeholder="0.00"></div><div class="form-row"><div class="form-label">Purchase price</div><input type="text" id="f-purchase" placeholder="0.00"></div><div class="form-row form-full"><div class="form-label">Supplier</div><input type="text" id="f-supplier" placeholder="e.g. Atlas Stationers"></div><div class="form-row"><div class="form-label">Order number</div><input type="text" id="f-order-number" placeholder="e.g. 372763"></div><div class="form-row"><div class="form-label">Order date</div><input type="date" id="f-order-date"></div>${imagesField([])}</div>`,()=>{const name=document.getElementById('f-name').value.trim();const maker=document.getElementById('f-maker').value.trim();if(!name||!maker){alert('Name and maker required');return;}inks.push({id:uid(),name,maker,color:document.getElementById('f-color').value||'',shimmer:document.getElementById('f-shimmer').value,sheen:document.getElementById('f-sheen').value,shading:document.getElementById('f-shading').value,limited:document.getElementById('f-limited').value==='true',size:document.getElementById('f-size').value||'',retail:parseFloat(document.getElementById('f-retail').value)||0,purchase:parseFloat(document.getElementById('f-purchase').value)||0,status:document.getElementById('f-status').value,supplier:document.getElementById('f-supplier').value.trim(),order_number:document.getElementById('f-order-number').value.trim(),order_date:parseOrderDate(document.getElementById('f-order-date').value)});applyImages(inks[inks.length-1]);scheduleSave();closeModal();renderInks();});
 }
 
 function showEditInk(id){
@@ -1540,7 +1606,7 @@ function renderPairing() {
   el.innerHTML = `
   <div style="max-width:600px;margin:0 auto">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
-      <div style="font-size:.72rem;color:var(--text-faint);text-transform:uppercase;letter-spacing:.1em">Pairing ${s.confirmed.length + 1} of ${s.target}</div>
+      <div style="font-size:.72rem;color:var(--text-faint);text-transform:none;letter-spacing:.1em">Pairing ${s.confirmed.length + 1} of ${s.target}</div>
       <button class="btn" style="font-size:.62rem;padding:3px 10px" onclick="pairingState=null;document.getElementById('tab-content').innerHTML='';renderPairing()">Start over</button>
     </div>
     ${s.confirmed.length > 0 ? `
@@ -1551,7 +1617,7 @@ function renderPairing() {
     <div class="panel">
       ${s.loading ? `
       <div style="text-align:center;padding:2.5rem 0">
-        <div style="font-size:.78rem;color:var(--text-faint);letter-spacing:.08em;text-transform:uppercase;animation:pulse 1.2s infinite">Finding the perfect pairing\u2026</div>
+        <div style="font-size:.78rem;color:var(--text-faint);letter-spacing:.08em;text-transform:none;animation:pulse 1.2s infinite">Finding the perfect pairing\u2026</div>
       </div>` : s.error ? `
       <div style="text-align:center;padding:2rem 0">
         <div style="color:var(--err-text);font-size:.82rem;margin-bottom:14px">${esc(s.error)}</div>
@@ -1567,7 +1633,7 @@ function renderPairing() {
         </div>
         <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;padding:12px 14px;background:var(--cream);border-radius:12px;border:1px solid var(--rule)">
           <div style="flex:1">
-            <div style="font-size:.6rem;text-transform:uppercase;letter-spacing:.1em;color:var(--text-faint);margin-bottom:3px">Suggested ink</div>
+            <div style="font-size:.6rem;text-transform:none;letter-spacing:.1em;color:var(--text-faint);margin-bottom:3px">Suggested ink</div>
             <div style="font-size:1rem;font-weight:400;color:var(--ink)">${esc(s.current.ink.name)}</div>
             <div style="font-size:.72rem;color:var(--text-dim);margin-top:1px">${esc(s.current.ink.maker)} &middot; ${esc(s.current.ink.color)}${s.current.ink.sheen && s.current.ink.sheen !== 'No' ? ' &middot; Sheen: '+esc(s.current.ink.sheen) : ''}${s.current.ink.shading && s.current.ink.shading !== 'No' ? ' &middot; Shading: '+esc(s.current.ink.shading) : ''}</div>
           </div>
@@ -1634,7 +1700,7 @@ window.addEventListener('storage',e=>{
 });
 setInterval(requestInventoryRefresh,60000);
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') { closeModal(); closePATModal(); }
+  if (e.key === 'Escape') { closeStyloSheet(); closeModal(); closePATModal(); }
 });
 document.getElementById('sync-recovery').addEventListener('cancel', e => {if(recoveryInProgress)e.preventDefault();});
 
@@ -1656,34 +1722,36 @@ function styloSections(){
     var makers=[...new Set(pens.map(p=>p.maker).filter(Boolean))].sort();
     var locs=[...new Set(pens.map(p=>p.location).filter(Boolean))].sort();
     return [
-      {label:'MAKER',opts:[['','All']].concat(makers.map(m=>[m,m])),cur:penMakerFilter,set:function(v){penMakerFilter=v;renderPens();}},
-      {label:'STATUS',opts:[['','All'],['Working','Working'],['En Route','En Route'],['Resting','Resting'],['Gifted','Gifted']],cur:penStatusFilter,set:function(v){setPenFilter('status',v);}},
-      {label:'NIB',opts:[['','All'],['Steel','Steel'],['14K Gold','14K Gold'],['18K Gold','18K Gold'],['21K Gold','21K Gold']],cur:penNibFilter,set:function(v){setPenFilter('nib',v);}},
-      {label:'LOCATION',opts:[['','All']].concat(locs.map(l=>[l,l])),cur:penLocFilter,set:function(v){setPenFilter('location',v);}},
-      {label:'SORT BY',opts:[['model','Model'],['maker','Maker'],['supplier','Supplier'],['nib','Nib']],cur:penSortBy,set:function(v){penSortBy=v;renderPens();}}
+      {label:'Maker',opts:[['','All']].concat(makers.map(m=>[m,m])),cur:penMakerFilter,set:function(v){penMakerFilter=v;renderPens();}},
+      {label:'Status',opts:[['','All'],['Working','Working'],['En Route','En Route'],['Resting','Resting'],['Gifted','Gifted']],cur:penStatusFilter,set:function(v){setPenFilter('status',v);}},
+      {label:'Nib material',opts:[['','All'],['Steel','Steel'],['14K Gold','14K Gold'],['18K Gold','18K Gold'],['21K Gold','21K Gold']],cur:penNibFilter,set:function(v){setPenFilter('nib',v);}},
+      {label:'Nib size',opts:[['','All']].concat([...new Set(pens.map(p=>p.nib_size).filter(Boolean))].sort((a,b)=>compareRecords({nib_size:a},{nib_size:b},'nib_size','nib_size',1)).map(n=>[n,n])),cur:penSizeFilter,set:function(v){setPenFilter('size',v);}},
+      {label:'Location',opts:[['','All']].concat(locs.map(l=>[l,l])),cur:penLocFilter,set:function(v){setPenFilter('location',v);}},
+      {label:'Sort by',opts:[['model','Model'],['maker','Maker'],['supplier','Supplier'],['nib','Nib size']],cur:penSortBy,set:function(v){penSortBy=v;renderPens();}}
     ];
   }
   if(currentTab==='inks'){
     var makers=[...new Set(inks.map(i=>i.maker).filter(Boolean))].sort();
     var colors=[...new Set(inks.map(i=>i.color).filter(Boolean))].sort();
     return [
-      {label:'MAKER',opts:[['','All']].concat(makers.map(m=>[m,m])),cur:inkMakerFilter,set:function(v){setInkFilter('maker',v);}},
-      {label:'COLOR',opts:[['','All']].concat(colors.map(c=>[c,c])),cur:inkColorFilter,set:function(v){setInkFilter('color',v);}},
-      {label:'STATUS',opts:[['','All'],['Working','Working'],['En Route','En Route'],['Resting','Resting'],['Incomplete','Incomplete']],cur:inkStatusFilter,set:function(v){setInkFilter('status',v);}},
-      {label:'SORT BY',opts:[['name','Name'],['maker','Maker'],['color','Color'],['supplier','Supplier']],cur:inkSortBy,set:function(v){inkSortBy=v;renderInks();}}
+      {label:'Maker',opts:[['','All']].concat(makers.map(m=>[m,m])),cur:inkMakerFilter,set:function(v){setInkFilter('maker',v);}},
+      {label:'Color family',opts:[['','All']].concat(colors.map(c=>[c,c])),cur:inkColorFilter,set:function(v){setInkFilter('color',v);}},
+      {label:'Status',opts:[['','All'],['Working','Working'],['En Route','En Route'],['Resting','Resting']],cur:inkStatusFilter,set:function(v){setInkFilter('status',v);}},
+      {label:'Details',opts:[['','All'],['needed','Needs details']],cur:inkNeedsDetails?'needed':'',set:function(v){inkNeedsDetails=!!v;renderInks();}},
+      {label:'Sort by',opts:[['name','Name'],['maker','Maker'],['color','Color'],['supplier','Supplier']],cur:inkSortBy,set:function(v){inkSortBy=v;renderInks();}}
     ];
   }
   return [];
 }
 function buildStyloSheet(){
-  var secs=styloSections();
+  var secs=styloSections().filter(s=>sheetMode==='sort'?s.label==='Sort by':s.label!=='Sort by');
+  if(sheetMode==='sort')secs.push({label:'Direction',opts:[['1','Ascending'],['-1','Descending']],cur:String(currentTab==='pens'?penSortDir:inkSortDir),set:function(v){if(currentTab==='pens'){penSortDir=Number(v);renderPens();}else{inkSortDir=Number(v);renderInks();}}});
   window._styloSecs=secs;
-  var titles={pens:'Pen filters',inks:'Ink filters'};
-  document.getElementById('stylo-sheet-title').textContent=titles[currentTab]||'Filters';
-  document.getElementById('stylo-sheet-body').innerHTML=secs.map(function(s,si){
-    return '<div class="sec"'+(s.label==='SORT BY'?' id="stylo-sort-sec"':'')+'><h5>'+s.label+'</h5><div class="opts">'+s.opts.map(function(o,oi){
-      return '<button class="opt'+(o[0]===s.cur?' on':'')+'" onclick="styloChipClick('+si+','+oi+')">'+esc(o[1]||'All')+'</button>';
-    }).join('')+'</div></div>';
+  document.getElementById('stylo-sheet-title').textContent=sheetMode==='sort'?'Sort by':currentTab==='pens'?'Pen filters':'Ink filters';
+  document.getElementById('stylo-clear').hidden=sheetMode==='sort';
+  document.getElementById('stylo-sheet-body').innerHTML=secs.map(function(section,si){
+    if(['Maker','Location'].includes(section.label))return '<div class="sec"><label class="sheet-label" for="sheet-select-'+si+'">'+esc(section.label)+'</label><select id="sheet-select-'+si+'" onchange="styloChipClick('+si+',this.selectedIndex)">'+section.opts.map(o=>'<option value="'+esc(o[0])+'"'+(o[0]===section.cur?' selected':'')+'>'+esc(o[1])+'</option>').join('')+'</select></div>';
+    return '<div class="sec"><h5>'+esc(section.label)+'</h5><div class="opts">'+section.opts.map((o,oi)=>'<button aria-pressed="'+(o[0]===section.cur)+'" class="opt'+(o[0]===section.cur?' on':'')+'" onclick="styloChipClick('+si+','+oi+')">'+esc(displayLabel(o[1]||'All'))+'</button>').join('')+'</div></div>';
   }).join('');
 }
 function styloChipClick(si,oi){
@@ -1693,23 +1761,23 @@ function styloChipClick(si,oi){
   buildStyloSheet();
   syncStyloPills();
 }
-function openStyloSheet(mode){buildStyloSheet();syncStyloPills();var bd=document.getElementById('stylo-backdrop');bd.hidden=false;bd.classList.add('open');document.body.style.overflow='hidden';if(mode==='sort'){document.getElementById('stylo-sheet-title').textContent='Sort by';setTimeout(function(){var s=document.getElementById('stylo-sort-sec');if(s)s.scrollIntoView({behavior:'smooth',block:'start'});},50);}}
+function openStyloSheet(mode){sheetMode=mode==='sort'?'sort':'filters';buildStyloSheet();syncStyloPills();var bd=document.getElementById('stylo-backdrop');bd.hidden=false;bd.classList.add('open');document.body.style.overflow='hidden';document.getElementById('stylo-sheet-body').scrollTop=0;document.getElementById('stylo-sheet-close').focus();}
 function closeStyloSheet(){var bd=document.getElementById('stylo-backdrop');bd.hidden=true;bd.classList.remove('open');document.body.style.overflow='';}
 function clearStyloFilters(){
-  if(currentTab==='pens'){penMakerFilter='';penStatusFilter='';penNibFilter='';penLocFilter='';penSearchVal='';renderPens();}
-  else if(currentTab==='inks'){inkMakerFilter='';inkColorFilter='';inkStatusFilter='';inkSearchVal='';renderInks();}
+  if(currentTab==='pens'){penMakerFilter='';penStatusFilter='';penSizeFilter='';penNibFilter='';penLocFilter='';penSearchVal='';renderPens();}
+  else if(currentTab==='inks'){inkMakerFilter='';inkColorFilter='';inkNeedsDetails=false;inkStatusFilter='';inkSearchVal='';renderInks();}
   buildStyloSheet();syncStyloPills();
 }
 function styloTabState(){
   if(currentTab==='pens')return{
-    fcount:(penMakerFilter?1:0)+(penStatusFilter?1:0)+(penNibFilter?1:0)+(penLocFilter?1:0),
-    sortLabel:{model:'Model',maker:'Maker',supplier:'Supplier',nib:'Nib'}[penSortBy]||'Model',
-    chips:[[penMakerFilter,'Maker',function(){penMakerFilter='';renderPens();}],[penStatusFilter,'Status',function(){setPenFilter('status','');}],[penNibFilter,'Nib',function(){setPenFilter('nib','');}],[penLocFilter,'Location',function(){setPenFilter('location','');}]]
+    fcount:(penMakerFilter?1:0)+(penStatusFilter?1:0)+(penNibFilter?1:0)+(penSizeFilter?1:0)+(penLocFilter?1:0),
+    sortLabel:{model:'Model',maker:'Maker',supplier:'Supplier',nib:'Nib size'}[penSortBy]||'Model',
+    chips:[[penMakerFilter,'Maker',function(){penMakerFilter='';renderPens();}],[penStatusFilter,'Status',function(){setPenFilter('status','');}],[penSizeFilter,'Nib size',function(){setPenFilter('size','');}],[penNibFilter,'Nib material',function(){setPenFilter('nib','');}],[penLocFilter,'Location',function(){setPenFilter('location','');}]]
   };
   if(currentTab==='inks')return{
-    fcount:(inkMakerFilter?1:0)+(inkColorFilter?1:0)+(inkStatusFilter?1:0),
+    fcount:(inkMakerFilter?1:0)+(inkColorFilter?1:0)+(inkStatusFilter?1:0)+(inkNeedsDetails?1:0),
     sortLabel:{name:'Name',maker:'Maker',color:'Color',supplier:'Supplier'}[inkSortBy]||'Name',
-    chips:[[inkMakerFilter,'Maker',function(){setInkFilter('maker','');}],[inkColorFilter,'Color',function(){setInkFilter('color','');}],[inkStatusFilter,'Status',function(){setInkFilter('status','');}]]
+    chips:[[inkNeedsDetails?'Needs details':'','Details',function(){inkNeedsDetails=false;renderInks();}],[inkMakerFilter,'Maker',function(){setInkFilter('maker','');}],[inkColorFilter,'Color',function(){setInkFilter('color','');}],[inkStatusFilter,'Status',function(){setInkFilter('status','');}]]
   };
   return{fcount:0,sortLabel:'',chips:[]};
 }
@@ -1720,29 +1788,30 @@ function syncStyloPills(){
   var badge=document.getElementById(prefix+'-fcount');
   if(badge){badge.hidden=!st.fcount;badge.textContent=st.fcount;}
   var sl=document.getElementById(prefix+'-slabel');
-  if(sl&&st.sortLabel)sl.textContent=st.sortLabel;
+  if(sl&&st.sortLabel)sl.textContent=st.sortLabel+((currentTab==='pens'?penSortDir:inkSortDir)===1?' ↑':' ↓');
   var box=document.getElementById(prefix+'-chips');
   if(box){
     window._styloChipClear=st.chips.filter(function(c){return c[0];}).map(function(c){return c[2];});
     box.innerHTML=st.chips.filter(function(c){return c[0];}).map(function(c,i){
-      return '<span class="chip">'+esc(c[0])+'<button onclick="_styloChipClear['+i+']()" aria-label="Clear">\u00d7</button></span>';
+      return '<span class="chip">'+esc(c[1]+': '+displayLabel(c[0]))+'<button onclick="_styloChipClear['+i+']()" aria-label="Clear">\u00d7</button></span>';
     }).join('');
   }
   var apply=document.getElementById('stylo-apply');
   if(apply){
     var n=currentTab==='pens'?document.querySelectorAll('#tab-content tbody tr').length:0;
-    apply.textContent='Show items';
+    apply.textContent=sheetMode==='sort'?'Done':'Show '+listResultCount+' items';
   }
 } </script>
 
   <div class="sheet-backdrop" id="stylo-backdrop" onclick="closeStyloSheet()" hidden>
-    <div class="sheet" onclick="event.stopPropagation()" role="dialog" aria-label="Filters">
-      <div class="sh-head"><b id="stylo-sheet-title">Filters</b><button class="sh-x" onclick="closeStyloSheet()" aria-label="Close">&times;</button></div>
+    <div class="sheet" onclick="event.stopPropagation()" role="dialog" aria-modal="true" aria-labelledby="stylo-sheet-title">
+      <div class="sh-head"><b id="stylo-sheet-title">Filters</b><button class="sh-x" id="stylo-sheet-close" onclick="closeStyloSheet()" aria-label="Close">&times;</button></div>
       <div id="stylo-sheet-body"></div>
-      <div class="sh-foot"><button class="clear" onclick="clearStyloFilters()">Clear all</button><button class="apply" id="stylo-apply" onclick="closeStyloSheet()">Show items</button></div>
+      <div class="sh-foot"><button class="clear" id="stylo-clear" onclick="clearStyloFilters()">Clear all</button><button class="apply" id="stylo-apply" onclick="closeStyloSheet()">Show items</button></div>
     </div>
   </div>
 </body>
 </html>
+
 
 
