@@ -22,3 +22,12 @@ Beau designated Ari and Dario to help manage Stylo on December 29, 2026, replaci
 ## Accessory tracking retired — January 1, 2027
 
 Beau stopped tracking accessories. The active collection and summary totals cover pens and inks only. Do not add accessory inventory records or restore accessory navigation or journal entry fields unless Beau requests it. Existing accessories arrays and historical journal references remain preserved for compatibility, backup and recovery; keep them unchanged during normal saves.
+
+## UI conventions — January 1, 2027
+
+- Use sentence case for navigation, headings, buttons, labels, badges and filter/sort controls. Preserve proper names, model names and acronyms (e.g. Graf von Faber-Castell, 14K). Apply display mappings without changing stored values.
+- Phones use compact pen/ink cards at widths up to 600px; larger screens retain tables. The inventory checklist remains a dedicated table.
+- Filters and Sort are separate panels. Nib size and nib material are distinct filters. Sort supports both directions and keeps missing values last. Maker and location use native dropdowns for long lists.
+- The shared inkNeedsMoreDetails predicate excludes calendar/sample sets and Gifted records. Keep Summary and the Needs details filter consistent.
+- Label purchase amounts Purchase cost and retail amounts Retail value. Preserve stored prices; whole-dollar formatting is display only.
+- Collection totals remain collection-wide and are labeled accordingly; Showing X of Y describes the filtered list.
