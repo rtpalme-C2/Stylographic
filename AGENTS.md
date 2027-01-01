@@ -31,3 +31,14 @@ Beau stopped tracking accessories. The active collection and summary totals cove
 - The shared inkNeedsMoreDetails predicate excludes calendar/sample sets and Gifted records. Keep Summary and the Needs details filter consistent.
 - Label purchase amounts Purchase cost and retail amounts Retail value. Preserve stored prices; whole-dollar formatting is display only.
 - Collection totals remain collection-wide and are labeled accordingly; Showing X of Y describes the filtered list.
+
+## Quality repairs — January 1, 2027
+
+- Never embed a real collection in public HTML. New unconnected browsers start empty; both deployed HTML copies are sanitized. Existing Git history was not rewritten.
+- Care events and journal references can include ink_id; journal references can include pen_id. Preserve historical ink/pen names, all existing IDs and metadata. New UI associations use stable IDs. Before renaming an ink via tools, attach its ID to any unambiguous legacy references. Never guess among same-named bottles.
+- Interpret care events by date, then created_at, then legacy array order for same-day ties. New care events include created_at. Preserve unrelated En Route and Gifted states.
+- A pending inline care draft blocks background inventory replacement and is saved in that tab's session storage. Users finish or discard it explicitly. Do not treat session storage as independent permanent backup.
+- Pairing IDs are re-resolved and eligibility rechecked before save. The existing Anthropic integration is unchanged; model instructions are not an enforcement mechanism. No real provider requests were made in verification.
+- More → Restore a backup file validates a JSON file, previews counts, requires a current backup and confirmation, then uses normal fresh-read merge/conflict/bulk-loss protections. Never bypass those safeguards for a restore.
+- Independent pre-change snapshot saved in Beau's ChatGPT saved files. Keep a dated export outside GitHub monthly and before bulk changes. Automatic recurring backups are not configured.
+- Run node tests/quality-repairs.cjs along with sync lifecycle/recovery and usability checks. Physical-device suspension and browser download confirmation still need on-device checks.
