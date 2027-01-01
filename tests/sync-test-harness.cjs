@@ -29,7 +29,7 @@ function backend(data=fixture()){
  };
  return b;
 }
-function element(id){const classes=new Set();return{id,innerHTML:'',textContent:'',style:{},value:'',checked:false,disabled:false,hidden:false,open:false,className:'',classList:{add:x=>classes.add(x),remove:x=>classes.delete(x),contains:x=>classes.has(x)},addEventListener(){},showModal(){this.open=true;},close(){this.open=false;},focus(){},click(){}};}
+function element(id){const classes=new Set();return{id,innerHTML:'',textContent:'',style:{},value:'',checked:false,disabled:false,hidden:false,open:false,className:'',attributes:{},setAttribute(k,v){this.attributes[k]=String(v);},removeAttribute(k){delete this.attributes[k];},classList:{add:x=>classes.add(x),remove:x=>classes.delete(x),contains:x=>classes.has(x)},addEventListener(){},showModal(){this.open=true;},close(){this.open=false;},focus(){},click(){}};}
 async function device(b,{values=new Map(),session=new Map(),raw,base=clone(b.data),legacy=false,sha=b.sha(),token=true,storageFail=false}={}){
  const els=new Map(),timers=new Map(),events=new Map(),docEvents=new Map(),downloads=[];let id=0;
  const state={storageFail,backupFail:false};

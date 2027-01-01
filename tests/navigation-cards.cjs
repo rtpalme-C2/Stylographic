@@ -1,0 +1,21 @@
+const assert=require('node:assert/strict');
+const {backend,device,fixture}=require('./sync-test-harness.cjs');
+(async()=>{
+ const data=fixture();data.pens.push({...data.pens[0],id:'gift',status:'Gifted'});data.inks=[{id:'i1',name:'Color',status:'Resting',color:'Blue'},{id:'set',name:'Calendar',color:'Sample Set',status:'Resting'}];data.journal=[{id:'j1',note:'History'}];
+ const b=backend(data),d=await device(b);await d.flush();
+ d.run('updateNavigation()');
+ assert.equal(d.els.get('nav-count-summary').textContent,'3');
+ assert.equal(d.els.get('nav-count-pens').textContent,'2');
+ assert.equal(d.els.get('nav-count-inks').textContent,'2');
+ assert.equal(d.els.get('nav-count-journal').textContent,'1');
+ d.run("penStatusFilter='Working';penMakerFilter='Missing';renderPens();updateNavigation()");
+ assert.equal(d.els.get('nav-count-pens').textContent,'2');
+ d.run("showTab('journal');updateNavigation()");assert.equal(d.els.get('nav-journal').attributes['aria-current'],'page');assert.equal(d.els.get('nav-summary').attributes['aria-current'],undefined);
+ d.run("journal.push({id:'j2',note:'New'});scheduleSave()");assert.equal(d.els.get('nav-count-journal').textContent,'2');await d.flush();
+ b.edit(x=>x.inks.push({id:'i3',name:'Remote',status:'Resting',color:'Red'}));await d.flush();
+ assert.equal(d.els.get('nav-count-inks').textContent,'3');assert.equal(d.els.get('nav-count-summary').textContent,'4');
+ assert.equal(d.els.get('nav-journal').attributes['aria-current'],'page');
+ assert(!d.els.has('nav-count-pairing'));
+ assert.equal(d.snapshot().pens.find(p=>p.id==='gift').status,'Gifted');
+ console.log('PASS scoped counts, filter independence, selected navigation, local additions, remote refresh and preserved history.');
+})().catch(e=>{console.error(e);process.exit(1)});

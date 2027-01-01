@@ -1067,7 +1067,7 @@ function updateNavigation(){
   for(const tab of ['summary','pens','inks','journal','pairing']){
     const button=document.getElementById('nav-'+tab);if(!button)continue;
     if(tab===currentTab){button.classList.add('active');button.setAttribute('aria-current','page');}else{button.classList.remove('active');button.removeAttribute('aria-current');}
-    const count=document.getElementById('nav-count-'+tab);if(tab!=='pairing'&&count)count.textContent=String(counts[tab]);
+    const count=tab==='pairing'?null:document.getElementById('nav-count-'+tab);if(count)count.textContent=String(counts[tab]);
   }
   const summary=document.getElementById('nav-summary');if(summary)summary.title='Pens and inks, excluding gifted records. Includes sample-set records; archived accessories are excluded.';
 }
