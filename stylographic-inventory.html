@@ -60,7 +60,7 @@ header h1 { font-family:'Plus Jakarta Sans',sans-serif; font-size:2.2rem; font-w
 header h1 em { font-style:italic; font-weight:200; color:var(--brass-light); }
 
 .sync-bar { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; padding:8px 40px; background:var(--gunmetal-mid); border-bottom:1px solid rgba(184,150,90,.12); font-size:.72rem; }
-.sync-status { display:flex; align-items:center; gap:8px; color:rgba(255,255,255,.38); }
+.sync-status { display:flex; align-items:center; gap:8px; color:rgba(255,255,255,.85); min-width:0; flex:1; }
 .sync-dot { width:7px; height:7px; border-radius:50%; background:rgba(255,255,255,.18); flex-shrink:0; transition:background .3s; }
 .sync-dot.connected { background:var(--ok); }
 .sync-dot.saving    { background:var(--brass); animation:pulse .8s infinite; }
@@ -71,6 +71,41 @@ header h1 em { font-style:italic; font-weight:200; color:var(--brass-light); }
 .btn-sync:hover { border-color:var(--brass); color:var(--brass); }
 .btn-sync.primary { background:var(--brass); border-color:var(--brass); color:var(--gunmetal); font-weight:500; }
 .btn-sync.primary:hover { background:var(--brass-light); }
+.sync-bar .sync-actions { flex-shrink:0; }
+.sync-bar .btn-sync { min-height:44px; padding:8px 13px; letter-spacing:.03em; font-size:.75rem; text-transform:none; }
+.sync-bar #sync-label { line-height:1.4; }
+.sync-alert { display:flex; gap:12px; align-items:center; justify-content:space-between; padding:12px 40px; background:var(--warn-bg); color:var(--warn-text); font-size:.8rem; line-height:1.5; border-bottom:1px solid var(--brass-light); }
+.sync-alert[hidden] { display:none; }
+.sync-alert button { flex-shrink:0; min-height:44px; border:1px solid var(--brass); border-radius:20px; padding:8px 14px; background:transparent; color:inherit; cursor:pointer; font:inherit; }
+.sync-dialog { border:0; border-top:3px solid var(--brass); border-radius:16px; padding:0; background:var(--cream); color:var(--ink); width:min(460px,calc(100vw - 32px)); max-height:calc(100dvh - 32px); margin:auto; overflow:auto; box-shadow:0 24px 64px rgba(10,12,16,.3); }
+.sync-dialog::backdrop { background:rgba(10,12,16,.6); }
+.sync-dialog-head { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:18px 20px 8px; }
+.sync-dialog h2 { font-size:1.15rem; font-weight:500; margin:0; }
+.sync-dialog-close { min-width:44px; min-height:44px; border:0; background:transparent; color:var(--ink); font-size:1.5rem; cursor:pointer; }
+.sync-dialog-body { padding:8px 20px 20px; font-size:.86rem; line-height:1.6; }
+.sync-dialog-status { padding:12px 14px; background:var(--cream-dark); border-radius:8px; margin-bottom:16px; overflow-wrap:anywhere; }
+.sync-tool { display:block; width:100%; text-align:left; min-height:64px; padding:14px 0; color:var(--ink); background:transparent; border:0; border-bottom:1px solid var(--cream-dark); font:inherit; cursor:pointer; }
+.sync-tool strong { display:block; font-weight:500; }
+.sync-tool span { display:block; font-size:.78rem; color:var(--text-mid); }
+.sync-tool:disabled { opacity:.5; cursor:not-allowed; }
+.sync-tool.connection { margin-top:12px; border-bottom:0; }
+.recovery-step { margin:16px 0; padding:14px; border:1px solid var(--cream-dark); border-radius:8px; }
+.recovery-step h3 { font-size:.9rem; font-weight:500; margin-bottom:8px; }
+.recovery-step button,.recovery-actions button { min-height:44px; border:1px solid var(--brass); border-radius:20px; padding:10px 16px; font:inherit; cursor:pointer; background:transparent; color:var(--ink); }
+.recovery-check { display:flex; align-items:flex-start; gap:10px; margin-top:12px; cursor:pointer; }
+.recovery-check input { width:20px; height:20px; margin-top:3px; flex-shrink:0; accent-color:var(--np-deep); }
+.recovery-actions { display:flex; flex-wrap:wrap; gap:10px; justify-content:flex-end; margin-top:18px; }
+.recovery-actions .primary { background:var(--np-deep); border-color:var(--np-deep); color:white; }
+.recovery-actions button:disabled { opacity:.45; cursor:not-allowed; }
+#recovery-message { margin-top:12px; overflow-wrap:anywhere; }
+.sync-dialog button:focus-visible,.sync-bar button:focus-visible,.sync-alert button:focus-visible { outline:3px solid var(--brass); outline-offset:3px; }
+@media(max-width:480px) {
+  .sync-bar { flex-wrap:nowrap; gap:8px; padding:8px 16px; }
+  .sync-bar .sync-actions { gap:6px; }
+  .sync-bar .btn-sync { padding:8px 11px; }
+  .sync-alert { padding:12px 16px; }
+  .sync-dialog { width:100%; max-height:90dvh; margin:auto 0 0; border-radius:16px 16px 0 0; padding-bottom:env(safe-area-inset-bottom); }
+}
 
 .config-notice { margin:18px 40px; padding:13px 17px; background:var(--warn-bg); border:1px solid var(--brass-light); border-radius:4px; font-size:.78rem; line-height:1.6; color:var(--warn-text); }
 .config-notice > strong:first-child { display:block; margin-bottom:3px; }
@@ -282,16 +317,42 @@ tr.gifted td { opacity:.45; }
 <div class="sync-bar">
   <div class="sync-status">
     <div class="sync-dot" id="sync-dot"></div>
-    <span id="sync-label">Not connected to GitHub</span>
+    <span id="sync-label" role="status" aria-live="polite">Not connected</span>
   </div>
   <div class="sync-actions">
-    <button class="btn-sync" onclick="syncFromGitHub()">Sync now</button>
-    <button class="btn-sync" onclick="exportLocalBackup()">Export backup</button>
-    <button class="btn-sync" id="btn-reset" onclick="resetLocalData()">Reset local data</button>
-    <button class="btn-sync" id="btn-disconnect" style="display:none" onclick="disconnectGitHub()">Disconnect</button>
+    <button class="btn-sync" id="sync-now" onclick="syncFromGitHub()">Sync now</button>
     <button class="btn-sync primary" id="btn-connect" onclick="openPATModal()">Connect GitHub</button>
+    <button class="btn-sync" id="sync-more" onclick="openSyncTools()" aria-haspopup="dialog" aria-controls="sync-tools">More <span aria-hidden="true">&#8943;</span></button>
   </div>
 </div>
+
+<div class="sync-alert" id="sync-alert" hidden>
+  <span id="sync-alert-message"></span>
+  <button onclick="openSyncTools()">Review</button>
+</div>
+
+<dialog class="sync-dialog" id="sync-tools" aria-labelledby="sync-tools-title">
+  <div class="sync-dialog-head"><h2 id="sync-tools-title">Sync &amp; backup</h2><button class="sync-dialog-close" onclick="document.getElementById('sync-tools').close()" aria-label="Close sync and backup">&times;</button></div>
+  <div class="sync-dialog-body">
+    <div class="sync-dialog-status" id="sync-detail" role="status">Not connected to GitHub</div>
+    <button class="sync-tool" onclick="exportLocalBackup()"><strong>Download backup</strong><span>Save this device’s inventory as a file.</span></button>
+    <button class="sync-tool" id="btn-reset" onclick="resetLocalData()"><strong>Back up &amp; reload from GitHub</strong><span>Recover a stale or conflicting local copy in two steps.</span></button>
+    <button class="sync-tool connection" id="btn-disconnect" style="display:none" onclick="disconnectGitHub()"><strong>Disconnect GitHub</strong><span>Remove this device’s connection. Keep its local inventory.</span></button>
+  </div>
+</dialog>
+
+<dialog class="sync-dialog" id="sync-recovery" aria-labelledby="recovery-title" aria-describedby="recovery-description">
+  <div class="sync-dialog-head"><h2 id="recovery-title">Reload from GitHub</h2><button class="sync-dialog-close" id="recovery-close" onclick="closeSyncRecovery()" aria-label="Close recovery">&times;</button></div>
+  <div class="sync-dialog-body">
+    <p id="recovery-description">Replace this device’s inventory with the latest saved GitHub copy. Any unsynced edits will remain in your backup file, but will not be merged automatically. Your GitHub connection stays in place.</p>
+    <div class="recovery-step"><h3>1. Save a backup</h3><button id="recovery-download" onclick="downloadRecoveryBackup()">Download backup</button>
+      <label class="recovery-check"><input type="checkbox" id="recovery-confirm" disabled onchange="updateRecoveryButton()"><span>I have saved the downloaded backup file.</span></label>
+    </div>
+    <div class="recovery-step"><h3>2. Replace this device’s copy</h3><p>We’ll check GitHub first. If it can’t be loaded safely, your current inventory stays here. Nothing will be written to GitHub.</p></div>
+    <p id="recovery-message" role="status" aria-live="polite"></p>
+    <div class="recovery-actions"><button id="recovery-cancel" onclick="closeSyncRecovery()">Cancel</button><button class="primary" id="recovery-reload" disabled onclick="reloadFromGitHubBackup()">Replace local copy</button></div>
+  </div>
+</dialog>
 
 <div class="config-notice" id="config-notice">
   <strong>&#9888;&#65039; GitHub sync not configured</strong>
@@ -356,6 +417,7 @@ function localYMD() { const d = new Date(); return d.getFullYear() + '-' + Strin
 
 let pendingSave = false;
 let localDirty=false, baseSHA='', baseData=null, syncAgain=false, cacheFailed=false, syncConflict=false;
+let recoveryBackupJSON='', recoveryInProgress=false;
 const DATA_LISTS=['pens','inks','accessories','journal'];
 
 function getPAT()  { return localStorage.getItem(LS_PAT) || ''; }
@@ -365,6 +427,8 @@ function configOk() { return !!getPAT(); }
 
 function updateSetupBanner() {
   const notice = document.getElementById('config-notice');
+  document.getElementById('sync-now').hidden = !configOk();
+  document.getElementById('btn-reset').disabled = !configOk();
   if (configOk()) {
     notice.style.display = 'none';
     document.getElementById('btn-connect').style.display    = 'none';
@@ -403,7 +467,12 @@ function disconnectGitHub() {
 
 function setSyncStatus(state, label) {
   const dot = document.getElementById('sync-dot');
-  document.getElementById('sync-label').textContent = label;
+  const short = state==='connected' ? (label.startsWith('Saved')?'Saved':'Synced') : state==='saving' ? 'Syncing…' : state==='error' ? 'Needs attention' : 'Not connected';
+  document.getElementById('sync-label').textContent = short;
+  document.getElementById('sync-label').title = label;
+  document.getElementById('sync-detail').textContent = label;
+  document.getElementById('sync-alert').hidden = state!=='error';
+  document.getElementById('sync-alert-message').textContent = label;
   dot.className = 'sync-dot';
   if (state === 'connected') dot.classList.add('connected');
   else if (state === 'saving')    dot.classList.add('saving');
@@ -440,14 +509,83 @@ function persistLocal(){
   catch(e){cacheFailed=true;setSyncStatus('error','Local backup failed — keep this page open and export a backup');return false;}
 }
 function exportLocalBackup(){
-  const blob=new Blob([JSON.stringify(snapshot(),null,2)],{type:'application/json'});
-  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='stylo-backup-'+localYMD()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  try{
+    const blob=new Blob([JSON.stringify(snapshot(),null,2)],{type:'application/json'});
+    const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='stylo-backup-'+localYMD()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    return true;
+  }catch(e){setSyncStatus('error','Backup could not be downloaded — local data kept');return false;}
 }
+function openSyncTools(){document.getElementById('sync-tools').showModal();}
 function resetLocalData(){
-  if(pendingSave||saveTimer||localDirty||cacheFailed||syncConflict){alert('Unsynced data may exist. Export a backup and resolve sync before resetting.');return;}
-  if(!configOk()){alert('Connect GitHub and sync successfully before resetting local data.');return;}
-  if(!confirm('Reload the last saved inventory from GitHub?'))return;
-  localStorage.removeItem(LS_DATA_KEY);localStorage.removeItem(LS_SHA);location.reload();
+  if(pendingSave){alert('Wait for the current sync to finish, then try recovery again.');return;}
+  if(!configOk()){alert('Connect GitHub before reloading its saved inventory.');return;}
+  if(dataLocked){alert('Update this app before recovering a newer inventory version.');return;}
+  document.getElementById('sync-tools').close();
+  recoveryBackupJSON='';
+  const check=document.getElementById('recovery-confirm');check.checked=false;check.disabled=true;
+  document.getElementById('recovery-message').textContent='';
+  updateRecoveryButton();
+  document.getElementById('sync-recovery').showModal();
+}
+function closeSyncRecovery(){
+  if(recoveryInProgress)return;
+  document.getElementById('sync-recovery').close();
+  document.getElementById('sync-more').focus();
+}
+function updateRecoveryButton(){
+  document.getElementById('recovery-reload').disabled=recoveryInProgress||!recoveryBackupJSON||!document.getElementById('recovery-confirm').checked;
+}
+function downloadRecoveryBackup(){
+  if(recoveryInProgress)return;
+  const data=JSON.stringify(snapshot());
+  if(!exportLocalBackup()){
+    recoveryBackupJSON='';
+    document.getElementById('recovery-confirm').checked=false;
+    document.getElementById('recovery-confirm').disabled=true;
+    document.getElementById('recovery-message').textContent='Download failed. Your local inventory has not changed.';
+    updateRecoveryButton();return;
+  }
+  recoveryBackupJSON=data;
+  document.getElementById('recovery-confirm').disabled=false;
+  document.getElementById('recovery-message').textContent='Check that the backup file is saved, then tick the confirmation above.';
+  updateRecoveryButton();
+}
+async function reloadFromGitHubBackup(){
+  if(recoveryInProgress||!document.getElementById('sync-recovery').open)return;
+  if(!recoveryBackupJSON||!document.getElementById('recovery-confirm').checked)return;
+  if(!sameInventory(JSON.parse(recoveryBackupJSON),snapshot())){
+    recoveryBackupJSON='';document.getElementById('recovery-confirm').checked=false;document.getElementById('recovery-confirm').disabled=true;
+    document.getElementById('recovery-message').textContent='Your inventory changed after the backup. Download a fresh backup before replacing it.';
+    updateRecoveryButton();return;
+  }
+  if(pendingSave){document.getElementById('recovery-message').textContent='Wait for the current sync to finish, then try again.';return;}
+  if(!configOk()||dataLocked){document.getElementById('recovery-message').textContent='A working GitHub connection and current app version are required. Your local copy has not changed.';return;}
+  clearTimeout(saveTimer);saveTimer=null;
+  recoveryInProgress=true;pendingSave=true;syncAgain=false;
+  for(const id of ['recovery-download','recovery-confirm','recovery-cancel','recovery-close'])document.getElementById(id).disabled=true;
+  updateRecoveryButton();
+  document.getElementById('recovery-message').textContent='Checking the saved GitHub inventory…';
+  try{
+    const remote=await readInventoryVersion();
+    if(!DATA_LISTS.some(k=>remote.data[k].length))throw Error('GitHub inventory is empty');
+    // Commit the verified read locally before replacing the in-memory inventory.
+    // No GitHub PUT and no removal of connection keys occurs in this recovery path.
+    const data=JSON.parse(JSON.stringify(remote.data));
+    localStorage.setItem(LS_DATA_KEY,JSON.stringify({...data,_sync:{dirty:false,baseSHA:remote.sha,baseData:data}}));
+    applyInventory(data);baseSHA=remote.sha;baseData=JSON.parse(JSON.stringify(data));
+    localDirty=false;syncConflict=false;cacheFailed=false;remoteReady=true;localTrusted=true;
+    try{setSHA(baseSHA);}catch(e){}
+    render();setSyncStatus('connected','Synced from GitHub · '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}));
+    document.getElementById('sync-recovery').close();
+    document.getElementById('sync-more').focus();
+  }catch(e){
+    document.getElementById('recovery-message').textContent=e.message+'. Your local inventory is unchanged. Keep your backup and try again when the connection is working.';
+    setSyncStatus('error','Recovery could not finish — local inventory kept');
+  }finally{
+    pendingSave=false;recoveryInProgress=false;syncAgain=false;
+    for(const id of ['recovery-download','recovery-confirm','recovery-cancel','recovery-close'])document.getElementById(id).disabled=false;
+    updateRecoveryButton();
+  }
 }
 function mergeInventory(base,local,remote){
   const out={_version:DATA_VERSION},conflicts=[];
@@ -1402,6 +1540,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { closeModal(); closePATModal(); }
 });
+document.getElementById('sync-recovery').addEventListener('cancel', e => {if(recoveryInProgress)e.preventDefault();});
 
 window.addEventListener('beforeunload', e => {
   if (saveTimer || pendingSave || localDirty || cacheFailed || syncConflict) { e.preventDefault(); e.returnValue = ''; }
@@ -1524,3 +1663,4 @@ function syncStyloPills(){
   </div>
 </body>
 </html>
+
